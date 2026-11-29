@@ -13,6 +13,7 @@ import {
   fetchSnapshot,
   reviewReport,
   submitLiquidation,
+  type ReportFilters,
 } from "./api";
 
 export function useLiquidationPreview(from: string, to: string) {
@@ -40,10 +41,21 @@ export function useSubmitLiquidation() {
   return useMutation({ mutationFn: submitLiquidation, onSuccess: refresh });
 }
 
-export function useReports(page: number, status?: ReportStatus) {
+export function useReports(
+  page: number,
+  status?: ReportStatus,
+  filters: ReportFilters = {},
+) {
   return useQuery({
-    queryKey: ["reports", "list", page, status],
-    queryFn: () => fetchReports(page, status),
+    queryKey: [
+      "reports",
+      "list",
+      page,
+      status,
+      filters.centerId,
+      filters.month,
+    ],
+    queryFn: () => fetchReports(page, status, filters),
     placeholderData: keepPreviousData,
   });
 }

@@ -25,7 +25,7 @@ Everything left out or simplified to reach the demo on Tue 2026-11-10. Each row 
 | S4 | Today's Feeding card on the Teacher home | The Calendar page | A card on the home page reading the calendar API |
 | S4 | Autosave retry polish | Restored in J3(d) (DEC-061): automatic tries after 2, 4 and 8 s, and at once when the connection returns; Retry stays on the row | Done (no retry-all button) |
 | S5 | Transmittal Checklist beyond the placeholder | A clean page titled "layout pending the official copy" (A-09) | The real layout from a clear copy |
-| S5 | Admin queue filters | A status filter since F4 | Filters by center and month |
+| S5 | Admin queue filters | Restored in J3(e) (DEC-062): status, center (Admin) and month | Done |
 
 ## Student screens compared with Figma (258:5447, 78:260)
 

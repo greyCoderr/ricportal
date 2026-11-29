@@ -809,3 +809,23 @@ Decision:
   stays, sends at once and starts the waits again. A 409 is handled as before (refresh, no retry).
 - No "retry all" button: each row already tries again by itself, and the online event covers the
   usual case of many failed rows. Figma has no frame for either part (Developer-designed, tokens).
+
+## DEC-062: Admin Reports filters by status, center and month (Plan 5, J3e)
+
+Context: S5 kept only the status filter (F4); DEC-040 left Figma's Month filter out. Plan 5 J3(e)
+asks for status, center and month. No question asked.
+Decision:
+- `GET /api/reports` takes `centerId` and `month` beside `status`. The month is the month of the
+  period's first day, so the filter matches the queue's Month column; a period that starts in October
+  and ends in November is October's. A Teacher may pass only the own center (404 otherwise, as
+  everywhere, through scopeToCenter).
+- The Filter Reports panel: Status, then Center (Admin only, "All Centers" and the 28 centers from the
+  public list), then Month ("All Months" and the last twelve months, newest first, as "November
+  2026"). Nothing is asked for until Apply Filter; Reset Filter clears all three. With any filter
+  applied and nothing found: "No reports match these filters."
+- A select for the month instead of `<input type="month">`, which some browsers show as plain text.
+  Twelve months cover a school year; older reports stay reachable without the month filter.
+- Figma's Report Type and Teacher filters stay out (DEC-040): only liquidation reports exist, and the
+  center already names the Teacher (one per center).
+- This replaces the DEC-040 words "the Report Type, Month and Teacher filters ... are left out" for
+  the Month filter only.

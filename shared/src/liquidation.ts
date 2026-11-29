@@ -9,8 +9,16 @@ export const REPORT_STATUSES = [
 ] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
+// J3(e): "2026-11". The queue's Month is the month of the period's first day.
+export const reportMonthSchema = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Choose a month like 2026-11.");
+
 export const reportListQuerySchema = z.object({
   status: z.enum(REPORT_STATUSES).optional(),
+  // For the Admin; a Teacher may only name the own center (404 otherwise).
+  centerId: z.coerce.number().int().positive().optional(),
+  month: reportMonthSchema.optional(),
 });
 
 export const reviewSchema = z

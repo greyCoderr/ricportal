@@ -49,9 +49,23 @@ export function reportPurchaseRequestUrl(id: number, date: string): string {
   return `/api/reports/${String(id)}/pdf/purchase-request?date=${date}`;
 }
 
-export function fetchReports(page: number, status?: ReportStatus) {
+// J3(e): centerId (Admin) and month ("2026-11") narrow the queue.
+export type ReportFilters = {
+  centerId?: number | undefined;
+  month?: string | undefined;
+};
+
+export function fetchReports(
+  page: number,
+  status?: ReportStatus,
+  filters: ReportFilters = {},
+) {
   const search = new URLSearchParams({ page: String(page) });
   if (status !== undefined) search.set("status", status);
+  if (filters.centerId !== undefined) {
+    search.set("centerId", String(filters.centerId));
+  }
+  if (filters.month !== undefined) search.set("month", filters.month);
   return apiGet<ReportDto[], PageMeta>(`/api/reports?${search.toString()}`);
 }
 

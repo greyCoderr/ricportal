@@ -1,4 +1,8 @@
-import type { ReportDto, ReportStatus } from "@ricportal/shared";
+import {
+  manilaToday,
+  type ReportDto,
+  type ReportStatus,
+} from "@ricportal/shared";
 import { useState } from "react";
 import { Link } from "react-router";
 import { QueryBoundary } from "../../../components/QueryBoundary";
@@ -17,6 +21,7 @@ import {
 } from "../../../components/ui";
 import { formatDate, formatInstantDate, formatPeso } from "../../../lib/format";
 import { useCurrentUser } from "../../auth/components/guards";
+import { usePublicCenters } from "../../auth/hooks";
 import { useDashboardSummary } from "../../dashboard/hooks";
 import { SelectedReportDetails } from "../components/SelectedReportDetails";
 import { useReports } from "../hooks";
@@ -46,6 +51,21 @@ const MONTHS = [
 export function monthOf(day: string): string {
   return `${MONTHS[Number(day.slice(5, 7)) - 1] ?? ""} ${day.slice(0, 4)}`;
 }
+
+// J3(e): "2026-11", "2026-10", ... counting back from the month of `today`.
+export function recentMonths(today: string, count = 12): string[] {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  return Array.from({ length: count }, (_, index) => {
+    const total = year * 12 + (month - 1) - index;
+    const y = Math.floor(total / 12);
+    const m = (total % 12) + 1;
+    return `${String(y)}-${String(m).padStart(2, "0")}`;
+  });
+}
+
+type Filters = { status: ReportStatus | ""; centerId: string; month: string };
+const NO_FILTERS: Filters = { status: "", centerId: "", month: "" };
 
 function periodTitle(report: ReportDto): string {
   return `${formatDate(report.periodStart)} to ${formatDate(report.periodEnd)}`;
@@ -86,16 +106,25 @@ export function ReportsPage() {
   const isAdmin = user.role === "ADMIN";
   const center = user.centerName ?? "your center";
   const [page, setPage] = useState(1);
-  const [draft, setDraft] = useState<ReportStatus | "">("");
-  const [status, setStatus] = useState<ReportStatus | undefined>(undefined);
-  const reports = useReports(page, status);
+  // The panel's choices; they apply on Apply Filter (J3e).
+  const [draft, setDraft] = useState<Filters>(NO_FILTERS);
+  const [applied, setApplied] = useState<Filters>(NO_FILTERS);
+  const status = applied.status === "" ? undefined : applied.status;
+  const filtered =
+    applied.status !== "" || applied.centerId !== "" || applied.month !== "";
+  const reports = useReports(page, status, {
+    centerId: applied.centerId === "" ? undefined : Number(applied.centerId),
+    month: applied.month === "" ? undefined : applied.month,
+  });
+  const centers = usePublicCenters();
+  const months = recentMonths(manilaToday());
   const rows = reports.data?.data ?? [];
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = selectedId ?? rows[0]?.id ?? null;
   const firstNumber = (page - 1) * (reports.data?.meta.pageSize ?? 20) + 1;
 
-  function apply(next: ReportStatus | "") {
-    setStatus(next === "" ? undefined : next);
+  function apply(next: Filters) {
+    setApplied(next);
     setPage(1);
   }
 
@@ -214,14 +243,14 @@ export function ReportsPage() {
             {rows.length === 0 ? (
               <EmptyState
                 title={
-                  status !== undefined
-                    ? "No reports have this status."
+                  filtered
+                    ? "No reports match these filters."
                     : isAdmin
                       ? "No liquidation reports have been submitted yet."
                       : `${user.centerName ?? "Your center"} has not submitted a liquidation report yet.`
                 }
               >
-                {!isAdmin && status === undefined
+                {!isAdmin && !filtered
                   ? "Open the Calendar and choose Liquidation Forms to submit one."
                   : undefined}
               </EmptyState>
@@ -259,15 +288,56 @@ export function ReportsPage() {
               {(field) => (
                 <Select
                   {...field}
-                  value={draft}
+                  value={draft.status}
                   onChange={(event) => {
-                    setDraft(event.target.value as ReportStatus | "");
+                    setDraft({
+                      ...draft,
+                      status: event.target.value as ReportStatus | "",
+                    });
                   }}
                 >
                   <option value="">All Status</option>
                   {STATUS_FILTERS.map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </FormField>
+            {isAdmin && (
+              <FormField label="Center">
+                {(field) => (
+                  <Select
+                    {...field}
+                    value={draft.centerId}
+                    onChange={(event) => {
+                      setDraft({ ...draft, centerId: event.target.value });
+                    }}
+                  >
+                    <option value="">All Centers</option>
+                    {(centers.data ?? []).map((center) => (
+                      <option key={center.id} value={String(center.id)}>
+                        {center.name}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </FormField>
+            )}
+            <FormField label="Month">
+              {(field) => (
+                <Select
+                  {...field}
+                  value={draft.month}
+                  onChange={(event) => {
+                    setDraft({ ...draft, month: event.target.value });
+                  }}
+                >
+                  <option value="">All Months</option>
+                  {months.map((month) => (
+                    <option key={month} value={month}>
+                      {monthOf(`${month}-01`)}
                     </option>
                   ))}
                 </Select>
@@ -284,8 +354,8 @@ export function ReportsPage() {
               variant="secondary"
               icon="refresh-cw"
               onClick={() => {
-                setDraft("");
-                apply("");
+                setDraft(NO_FILTERS);
+                apply(NO_FILTERS);
               }}
             >
               Reset Filter

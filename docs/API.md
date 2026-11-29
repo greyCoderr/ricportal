@@ -321,3 +321,9 @@ Money travels as decimal strings, computed on the server with half-up rounding t
 | --- | --- | --- |
 | GET /api/settings | Admin | New. `{ perChildDailyRate, currentSchoolYear, approvedByName, approvedByTitle, notedByName, notedByTitle }`, all strings. A missing rate is "25.00", a missing year "2026-2027", a missing signatory "" |
 | PATCH /api/settings | Admin | New. Any of those six fields; only the fields sent change, unknown keys are dropped, and one field at least is required. `perChildDailyRate`: 0 to 1000, at most two decimals, stored with two ("30.5" as "30.50"). `currentSchoolYear`: YYYY-YYYY, the second year one more than the first. Signatories: trimmed, at most 100 characters, "" clears one. All saved together or none. Returns the settings. 400 with field details. The rate changes only days that are not locked (a locked day keeps its frozen rate, BR-10); the school year changes which children are current |
+
+## Plan 5 J3(e): Reports filters (DEC-062)
+
+| Endpoint | Role | Change |
+| --- | --- | --- |
+| GET /api/reports | Admin, Teacher | Also `centerId` (a positive id) and `month` (YYYY-MM), with `status`; all three combine, and `meta.total` counts the filtered rows. The month is that of the period's first day, the same as the Month column, both ends of the month included. An Admin may name any center; a Teacher may name only the own center (another center is 404). 400 for a bad month, center or status |

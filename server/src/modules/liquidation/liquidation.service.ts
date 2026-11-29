@@ -1,4 +1,8 @@
-import type { FeedbackDto, ReportStatus } from "@ricportal/shared";
+import {
+  monthRange,
+  type FeedbackDto,
+  type ReportStatus,
+} from "@ricportal/shared";
 import type {
   LiquidationData,
   ReportDetailDto,
@@ -265,11 +269,20 @@ export function createLiquidationService(deps: {
         skip: number;
         take: number;
         status?: ReportStatus | undefined;
+        centerId?: number | undefined;
+        month?: string | undefined;
       },
     ): Promise<{ rows: ReportDto[]; total: number }> {
+      // J3(e): an Admin may pick a center; a Teacher only the own one.
+      const range =
+        page.month === undefined ? undefined : monthRange(`${page.month}-01`);
       const { rows, total } = await repository.listReports({
-        centerId: scopeToCenter(user),
-        ...page,
+        centerId: scopeToCenter(user, page.centerId),
+        status: page.status,
+        startFrom: range?.from,
+        startTo: range?.to,
+        skip: page.skip,
+        take: page.take,
       });
       return { rows: rows.map(toReportDto), total };
     },

@@ -1303,3 +1303,17 @@ What remains, in order, when the Developer says memory is free:
 - Verified when the patch was written: autosave 16 of 16, budget 6 of 6, BudgetLine 3 of 3,
   ParentDayScreen 9 of 9, AssignParentsModal 10 of 10, `tsc -b shared client`, eslint and prettier on
   the purchase feature. No server change.
+
+### P6 (patch, 2026-11-29): J3(e) Admin Reports filters (DEC-062)
+
+- Tests first. New `server/test/db/reports-filters.db.test.ts` (8 tests: no filter, status, center,
+  month by the period's first day, month ends, all three together with the total, the Teacher's own
+  center and 404 for another, bad values); four tests in `ReportsPage.test.tsx` (the Admin's three
+  filters in one request after Apply, Reset; the twelve months; the Teacher has no Center;
+  `recentMonths` across a new year), seen failing (4 of 6), then 6 of 6.
+- Code: shared `reportListQuerySchema` (centerId, month), liquidation repository and service; client
+  reports api, hook (the old two-argument calls still work) and ReportsPage.
+- Verified when the patch was written: ReportsPage 6 of 6, AdminFeedbackPage 5 of 5,
+  AdminDashboardPage 11 of 11, TeacherHomePage 12 of 12, `tsc -b shared client`, eslint and prettier
+  on the shared file and the reports feature. NOT verified there (no database, no Prisma engines):
+  server typecheck and lint, `reports-filters.db.test.ts`.

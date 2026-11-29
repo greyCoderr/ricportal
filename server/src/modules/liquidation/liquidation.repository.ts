@@ -171,12 +171,23 @@ export function createLiquidationRepository(prisma: PrismaClient) {
     async listReports(input: {
       centerId: number | null;
       status?: ReportStatus | undefined;
+      // The period's first day falls between these, both included (J3e).
+      startFrom?: string | undefined;
+      startTo?: string | undefined;
       skip: number;
       take: number;
     }) {
       const where = {
         ...(input.centerId === null ? {} : { centerId: input.centerId }),
         ...(input.status === undefined ? {} : { status: input.status }),
+        ...(input.startFrom === undefined || input.startTo === undefined
+          ? {}
+          : {
+              periodStart: {
+                gte: toDbDate(input.startFrom),
+                lte: toDbDate(input.startTo),
+              },
+            }),
       };
       const [rows, total] = await prisma.$transaction([
         prisma.report.findMany({
