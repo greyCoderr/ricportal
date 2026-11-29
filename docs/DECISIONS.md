@@ -727,3 +727,26 @@ Decision:
 - UNVERIFIED: it has never run. Its first run is the first push to GitHub; failures there are fixed
   then. No GitHub setting or secret is needed; Actions must simply be enabled for the repository
   (the default).
+
+## DEC-058: Replace-on-import for the menu (Plan 5, J3a)
+
+Context: S3 cut the replace option (DEC-036: "`replaceOverlap` is not built"), so a file that overlaps
+dates already imported was always refused. BR-08 allows replacing with explicit confirmation, refused
+when any Purchase Request exists on those dates. Restored as Plan 5 J3(a). No question asked.
+Decision:
+- The preview returns `overlaps` (dates that already have a menu) and `blockedDates` (those of them
+  with a Purchase Request in any center). A file with no errors and no blocked date gets a token even
+  when it overlaps.
+- Confirm takes `replace` (default false). With overlaps and no `replace: true` it answers 409 and the
+  token stays usable. With it, only the dates the preview showed are replaced; a date that got a menu
+  after the preview still refuses the whole import.
+- In one transaction: check again for overlaps and Purchase Requests, delete the old days, remove an
+  old batch left with no days, shrink the period of one with days left, then save the new batches. The
+  Purchase Request foreign key and the unique feeding date catch a write that lands in between
+  (409, nothing saved). The message lists the blocked dates as MM/DD/YYYY.
+- Feeding assignments are kept: they belong to the date, not to the menu row.
+- UI: the preview shows the blocked dates in a red banner with no button. With overlaps and no blocked
+  date it says the import replaces their menu, shows the box "Replace the menu on these N date(s)" and
+  the button "Replace and import", enabled only when ticked. The tick is kept per preview token.
+- This replaces the DEC-045 line "A file that overlaps menu dates already imported is still refused,
+  with no Confirm button" and the DEC-036 line "`replaceOverlap` is not built (S3 cut)".

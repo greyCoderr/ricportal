@@ -39,6 +39,7 @@ type Preview = {
     }[];
     errors: string[];
     overlaps: string[];
+    blockedDates: string[];
   };
 };
 
@@ -171,12 +172,169 @@ describe("confirm", () => {
     expect(await prisma.menuDay.count()).toBe(0);
   });
 
-  it("the same file again shows the overlap and cannot be confirmed (S3 cut)", async () => {
+  // J3(a), BR-08: replacing overlapping dates needs explicit confirmation and
+  // is refused if any Purchase Request exists on those dates.
+  it("the same file again can replace the old menu, only with explicit confirmation", async () => {
     const admin = await importFixture();
+    const oldBatches = await prisma.menuBatch.findMany({
+      select: { id: true },
+    });
     const again = await upload(admin, FIXTURE);
     const data = (again.body as Preview).data;
     expect(data.overlaps.length).toBe(84);
+    expect(data.blockedDates).toEqual([]);
+    expect(data.token).not.toBe(null);
+
+    // Without the confirmation nothing changes, and the token stays usable.
+    const plain = await admin
+      .post("/api/menu/imports/confirm")
+      .send({ token: data.token });
+    expect(plain.status).toBe(409);
+    expect(
+      (plain.body as { error: { message: string } }).error.message,
+    ).toMatch(/84 dates/);
+    expect(await prisma.menuBatch.findMany({ select: { id: true } })).toEqual(
+      oldBatches,
+    );
+
+    const replaced = await admin
+      .post("/api/menu/imports/confirm")
+      .send({ token: data.token, replace: true });
+    expect(replaced.status).toBe(201);
+    expect((replaced.body as { data: unknown }).data).toEqual({
+      batches: 2,
+      days: 84,
+      replaced: 84,
+    });
+    expect(await prisma.menuDay.count()).toBe(84);
+    // The emptied batches are gone; only the new two are listed.
+    const batches = await prisma.menuBatch.findMany({ select: { id: true } });
+    expect(batches).toHaveLength(2);
+    for (const old of oldBatches) {
+      expect(batches.map((batch) => batch.id)).not.toContain(old.id);
+    }
+  });
+
+  it("replace is refused in the preview when a Purchase Request exists on those dates, listing them", async () => {
+    const admin = await importFixture();
+    const teacher = await loginAs(app, "teacher.a");
+    for (const date of ["2026-11-10", "2026-11-12"]) {
+      expect(
+        (
+          await teacher
+            .post(`/api/purchase-requests/${date}/items`)
+            .send({ description: "Rice" })
+        ).status,
+      ).toBe(201);
+    }
+
+    const again = await upload(admin, FIXTURE);
+    const data = (again.body as Preview).data;
+    expect(data.overlaps.length).toBe(84);
+    expect(data.blockedDates).toEqual(["2026-11-10", "2026-11-12"]);
     expect(data.token).toBe(null);
+    expect(await prisma.menuDay.count()).toBe(84);
+  });
+
+  it("a Purchase Request made after the preview stops the replace and keeps the old menu", async () => {
+    const admin = await importFixture();
+    const before = await prisma.menuDay.findMany({
+      orderBy: { id: "asc" },
+      select: { id: true },
+    });
+    const again = await upload(admin, FIXTURE);
+    const token = (again.body as Preview).data.token;
+    expect(token).not.toBe(null);
+
+    const teacher = await loginAs(app, "teacher.a");
+    expect(
+      (
+        await teacher
+          .post("/api/purchase-requests/2026-11-10/items")
+          .send({ description: "Rice" })
+      ).status,
+    ).toBe(201);
+
+    const res = await admin
+      .post("/api/menu/imports/confirm")
+      .send({ token, replace: true });
+    expect(res.status).toBe(409);
+    expect((res.body as { error: { message: string } }).error.message).toMatch(
+      /11\/10\/2026/,
+    );
+    expect(
+      await prisma.menuDay.findMany({
+        orderBy: { id: "asc" },
+        select: { id: true },
+      }),
+    ).toEqual(before);
+    expect(await prisma.menuBatch.count()).toBe(2);
+  });
+
+  it("a partial replace keeps the old batch's other days and trims its period", async () => {
+    const admin = await loginAs(app, "admin.t");
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { username: "admin.t" },
+    });
+    // An older batch with one day inside the file (12-09) and one after it.
+    const older = await prisma.menuBatch.create({
+      data: {
+        sheetName: "Older",
+        fileName: "older.xlsx",
+        prNo: "SF-2026-998",
+        prDate: new Date("2026-09-01T00:00:00Z"),
+        periodStart: new Date("2026-12-09T00:00:00Z"),
+        periodEnd: new Date("2026-12-10T00:00:00Z"),
+        uploadedBy: user.id,
+      },
+    });
+    for (const [date, dayName] of [
+      ["2026-12-09", "WEDNESDAY"],
+      ["2026-12-10", "THURSDAY"],
+    ] as const) {
+      await prisma.menuDay.create({
+        data: {
+          batchId: older.id,
+          feedingDate: new Date(`${date}T00:00:00Z`),
+          dayNo: 1,
+          dayName,
+          menuName: "OLDER",
+        },
+      });
+    }
+
+    const preview = await upload(admin, FIXTURE);
+    const data = (preview.body as Preview).data;
+    expect(data.overlaps).toEqual(["2026-12-09"]);
+    const res = await admin
+      .post("/api/menu/imports/confirm")
+      .send({ token: data.token, replace: true });
+    expect(res.status).toBe(201);
+    expect((res.body as { data: { replaced: number } }).data.replaced).toBe(1);
+
+    expect(await prisma.menuDay.count()).toBe(85);
+    const kept = await prisma.menuBatch.findUniqueOrThrow({
+      where: { id: older.id },
+      include: { days: true },
+    });
+    expect(kept.days.map((day) => day.menuName)).toEqual(["OLDER"]);
+    expect(kept.periodStart.toISOString().slice(0, 10)).toBe("2026-12-10");
+    expect(kept.periodEnd.toISOString().slice(0, 10)).toBe("2026-12-10");
+    const dec9 = await prisma.menuDay.findUniqueOrThrow({
+      where: { feedingDate: new Date("2026-12-09T00:00:00Z") },
+    });
+    expect(dec9.batchId).not.toBe(older.id);
+  });
+
+  it("replace: true on a file with no overlap imports it as usual", async () => {
+    const admin = await loginAs(app, "admin.t");
+    const preview = await upload(admin, FIXTURE);
+    const token = (preview.body as Preview).data.token;
+    const res = await admin
+      .post("/api/menu/imports/confirm")
+      .send({ token, replace: true });
+    expect(res.status).toBe(201);
+    expect((res.body as { data: { replaced: number } }).data.replaced).toBe(0);
     expect(await prisma.menuDay.count()).toBe(84);
   });
 
@@ -211,6 +369,44 @@ describe("confirm", () => {
     });
 
     const res = await admin.post("/api/menu/imports/confirm").send({ token });
+    expect(res.status).toBe(409);
+    expect(await prisma.menuBatch.count()).toBe(1);
+    expect(await prisma.menuDay.count()).toBe(1);
+  });
+
+  it("an overlap that appears after the preview is refused even with replace: true", async () => {
+    const admin = await loginAs(app, "admin.t");
+    const preview = await upload(admin, FIXTURE);
+    const token = (preview.body as Preview).data.token;
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { username: "admin.t" },
+    });
+    const batch = await prisma.menuBatch.create({
+      data: {
+        sheetName: "Other",
+        fileName: "other.xlsx",
+        prNo: "SF-2026-999",
+        prDate: new Date("2026-09-01T00:00:00Z"),
+        periodStart: new Date("2026-12-09T00:00:00Z"),
+        periodEnd: new Date("2026-12-09T00:00:00Z"),
+        uploadedBy: user.id,
+      },
+    });
+    await prisma.menuDay.create({
+      data: {
+        batchId: batch.id,
+        feedingDate: new Date("2026-12-09T00:00:00Z"),
+        dayNo: 1,
+        dayName: "WEDNESDAY",
+        menuName: "OTHER",
+      },
+    });
+
+    // The Admin confirmed a file with no overlap; a date that appeared later
+    // was never shown to them, so it is not replaced.
+    const res = await admin
+      .post("/api/menu/imports/confirm")
+      .send({ token, replace: true });
     expect(res.status).toBe(409);
     expect(await prisma.menuBatch.count()).toBe(1);
     expect(await prisma.menuDay.count()).toBe(1);

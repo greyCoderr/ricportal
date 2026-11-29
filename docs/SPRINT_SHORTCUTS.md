@@ -19,7 +19,7 @@ Everything left out or simplified to reach the demo on Tue 2026-11-10. Each row 
 | S2 | Progress tab UI (built in Polish Round 3, D10, on Child's Record) | The progress API (create, list, edit, soft delete) | A tab like Home visits |
 | S2 | Previous school year view | Built in F3 as year cards on the list | A read-only banner on the list |
 | S2 | Admin students-by-center screen | The API: `GET /api/students?centerId=`, summary and Child's Record reads for the Admin. The nav item is removed | A page with a center select and a read-only table |
-| S3 | Replacing overlapping menu dates | Confirm rejects overlapping dates with a clear message | A replace option in preview and confirm |
+| S3 | Replacing overlapping menu dates | Restored in J3(a) (DEC-058): replace after an explicit tick, refused on dates with Purchase Requests | Done |
 | S3 | Calendar week view | Month on desktop, list on phones | A FullCalendar view button |
 | S4 | Rate setting screen | The seeded `perChildDailyRate` | A Settings page for the Admin |
 | S4 | Today's Feeding card on the Teacher home | The Calendar page | A card on the home page reading the calendar API |
@@ -45,7 +45,7 @@ Everything left out or simplified to reach the demo on Tue 2026-11-10. Each row 
 | Progress bar on the budget line | The budget line in words, and a warning sentence when over budget (warning-text) | A bar using tokens |
 | Searchable multi-select of Parents | Since F2 the week team dropdowns and the day checkboxes (D4) | Add a search box if a center has many parents |
 | Automatic retry when the connection returns | A Retry button on the row (S4 cut) | Listen for the online event |
-| Replace-import guard (BR-08) | Not needed yet: S3 refuses any overlap, so nothing can be replaced | Add with the replace option |
+| Replace-import guard (BR-08) | Built in J3(a) (DEC-058): checked in the preview and again inside the save transaction | Done |
 | Parents panel in Figma 393:1133 (Parents assigned) | Shown since F2 (D2) | Nothing |
 
 ## Liquidation compared with phase 6

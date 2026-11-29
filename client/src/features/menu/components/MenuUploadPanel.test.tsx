@@ -1,3 +1,4 @@
+import type { MenuPreview } from "@ricportal/shared";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -5,7 +6,7 @@ import { renderWithQuery } from "../../../../test/render";
 import { ToastProvider } from "../../../components/toast/ToastProvider";
 import { MenuUploadPanel } from "./MenuUploadPanel";
 
-const PREVIEW = {
+const PREVIEW: MenuPreview = {
   fileName: "SF MENU for 30 days.xlsx",
   token: "abc",
   batches: [
@@ -21,22 +22,50 @@ const PREVIEW = {
   ],
   errors: [],
   overlaps: [],
+  blockedDates: [],
   warnings: [],
 };
 
-function mockApi(previewStatus = 200) {
+// The file's first two dates already have a menu (J3a, BR-08).
+const OVERLAPPING: MenuPreview = {
+  ...PREVIEW,
+  overlaps: ["2026-11-02", "2026-11-03"],
+};
+
+const BLOCKED: MenuPreview = {
+  ...PREVIEW,
+  token: null,
+  overlaps: ["2026-11-02", "2026-11-03"],
+  blockedDates: ["2026-11-03"],
+};
+
+// Each confirm request's JSON body, from the last mockApi().
+let confirms: unknown[] = [];
+
+function mockApi(previewStatus = 200, preview: MenuPreview = PREVIEW) {
   const paths: string[] = [];
+  confirms = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn((path: string) => {
+    vi.fn((path: string, init?: RequestInit) => {
       paths.push(path);
       let status = 200;
-      let body: unknown = { data: { batches: 1, days: 20 }, meta: {} };
+      let body: unknown = {
+        data: {
+          batches: 1,
+          days: 20,
+          replaced: preview.overlaps.length,
+        },
+        meta: {},
+      };
+      if (path.endsWith("/confirm") && typeof init?.body === "string") {
+        confirms.push(JSON.parse(init.body));
+      }
       if (path.endsWith("/preview")) {
         status = previewStatus;
         body =
           previewStatus === 200
-            ? { data: PREVIEW, meta: {} }
+            ? { data: preview, meta: {} }
             : {
                 error: {
                   code: "VALIDATION_ERROR",
@@ -114,6 +143,7 @@ describe("MenuUploadPanel (D7)", () => {
       await screen.findByText("Imported 20 feeding days from 1 sheet(s)."),
     ).toBeDefined();
     expect(paths.some((path) => path.endsWith("/confirm"))).toBe(true);
+    expect(confirms).toEqual([{ token: "abc", replace: false }]);
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBe(null);
     });
@@ -200,5 +230,56 @@ describe("MenuUploadPanel (D7)", () => {
     chooseFile();
     fireEvent.click(screen.getByRole("button", { name: "Remove the file" }));
     expect(screen.queryByText("Selected File")).toBe(null);
+  });
+  it("J3(a): dates that already have a menu are replaced only after ticking the box", async () => {
+    mockApi(200, OVERLAPPING);
+    renderPanel();
+    chooseFile();
+    fireEvent.click(screen.getByRole("button", { name: "Upload & Process" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByText("These dates already have a menu"),
+    ).toBeDefined();
+    expect(
+      within(dialog).getByText(/Importing this file replaces their menu/),
+    ).toBeDefined();
+    const button = within(dialog).getByRole<HTMLButtonElement>("button", {
+      name: "Replace and import",
+    });
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(confirms).toEqual([]);
+
+    fireEvent.click(
+      within(dialog).getByLabelText("Replace the menu on these 2 date(s)"),
+    );
+    expect(button.disabled).toBe(false);
+    fireEvent.click(button);
+    expect(
+      await screen.findByText(
+        "Imported 20 feeding days from 1 sheet(s). Replaced the menu on 2 date(s).",
+      ),
+    ).toBeDefined();
+    expect(confirms).toEqual([{ token: "abc", replace: true }]);
+  });
+
+  it("J3(a): dates with Purchase Requests block the replace and are listed", async () => {
+    const paths = mockApi(200, BLOCKED);
+    renderPanel();
+    chooseFile();
+    fireEvent.click(screen.getByRole("button", { name: "Upload & Process" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByText("These dates cannot be replaced"),
+    ).toBeDefined();
+    expect(within(dialog).getByText("11/03/2026")).toBeDefined();
+    expect(
+      within(dialog).queryByRole("button", { name: "Replace and import" }),
+    ).toBe(null);
+    expect(
+      within(dialog).queryByRole("button", { name: "Confirm import" }),
+    ).toBe(null);
+    expect(within(dialog).queryByRole("checkbox")).toBe(null);
+    expect(paths.some((path) => path.endsWith("/confirm"))).toBe(false);
   });
 });

@@ -27,8 +27,8 @@ export function createMenuController(service: MenuService) {
     },
 
     confirm: async (req: Request, res: Response) => {
-      const { token } = parseWith(menuConfirmSchema, req.body);
-      created(res, await service.confirm(token));
+      const { token, replace } = parseWith(menuConfirmSchema, req.body);
+      created(res, await service.confirm(token, replace));
     },
 
     listBatches: async (req: Request, res: Response) => {

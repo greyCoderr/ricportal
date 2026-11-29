@@ -1,4 +1,9 @@
-import type { MenuBatchDto, MenuPreview, PageMeta } from "@ricportal/shared";
+import type {
+  MenuBatchDto,
+  MenuConfirmResult,
+  MenuPreview,
+  PageMeta,
+} from "@ricportal/shared";
 import { apiGet, apiRequest } from "../../lib/api";
 
 export async function previewMenu(file: File): Promise<MenuPreview> {
@@ -9,12 +14,14 @@ export async function previewMenu(file: File): Promise<MenuPreview> {
   ).data;
 }
 
-export async function confirmMenu(token: string) {
+// `replace` is the Admin's explicit yes to replacing dates that already have a
+// menu (BR-08, J3a).
+export async function confirmMenu(input: { token: string; replace: boolean }) {
   return (
-    await apiRequest<{ batches: number; days: number }>(
+    await apiRequest<MenuConfirmResult>(
       "POST",
       "/api/menu/imports/confirm",
-      { token },
+      input,
     )
   ).data;
 }

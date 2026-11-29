@@ -218,8 +218,8 @@ Weight and height travel as decimal strings. Age is computed on every read and n
 
 | Method and path | Role | Purpose and failures |
 | --- | --- | --- |
-| POST /api/menu/imports/preview | Admin | Multipart field `file`: .xlsx with the ZIP signature, at most 5 MB. Returns `{ token, fileName, batches, warnings, errors, overlaps }`; nothing is saved. `token` is null when there are errors or overlapping dates. 400 wrong type or no file, 413 too large, 422 not a readable workbook |
-| POST /api/menu/imports/confirm | Admin | Body `{ token }`. Saves all batches in one transaction. 409 used, expired or unknown token, or an overlap that appeared after the preview |
+| POST /api/menu/imports/preview | Admin | Multipart field `file`: .xlsx with the ZIP signature, at most 5 MB. Returns `{ token, fileName, batches, warnings, errors, overlaps, blockedDates }`; nothing is saved. `overlaps` are dates that already have a menu; `blockedDates` are those of them with a Purchase Request in any center. `token` is null when there are errors or any blocked date (BR-08, DEC-058). 400 wrong type or no file, 413 too large, 422 not a readable workbook |
+| POST /api/menu/imports/confirm | Admin | Body `{ token, replace? }` (`replace` defaults to false). Saves all batches in one transaction and returns `{ batches, days, replaced }`. When the preview had overlaps, `replace: true` is required (409 without it, and the token stays usable); only the dates shown in the preview are replaced, emptied old batches are removed and the others' period shrinks to their remaining days. 409 used, expired or unknown token, an overlap that appeared after the preview, or a Purchase Request on a replaced date (the message lists the dates) |
 | GET /api/menu/batches | Admin | Import history, paginated |
 | GET /api/calendar?from=&to= | Admin, Teacher | Feeding days in the range (at most 62 days): date, dayNo, dayName, menuName, prNo, prDate. A Parent gets 403 |
 

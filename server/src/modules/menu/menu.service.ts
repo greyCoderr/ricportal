@@ -1,7 +1,12 @@
 import { randomUUID } from "node:crypto";
-import type { CalendarDay, MenuBatchDto, MenuPreview } from "@ricportal/shared";
+import {
+  formatNumericDate,
+  type CalendarDay,
+  type MenuBatchDto,
+  type MenuConfirmResult,
+  type MenuPreview,
+} from "@ricportal/shared";
 import { fromDbDate } from "../../core/dates.js";
-import { isUniqueViolation } from "../../core/db-errors.js";
 import {
   ConflictError,
   RuleViolationError,
@@ -18,10 +23,21 @@ type HeldPreview = {
   fileName: string;
   uploadedBy: number;
   expiresAt: number;
+  // The dates the preview showed as already having a menu (BR-08).
+  replaces: string[];
 };
 
 const OVERLAP_MESSAGE =
   "Some dates in this file already have a menu. Remove the overlap from the file and upload it again.";
+
+const dateCount = (count: number) =>
+  `${String(count)} ${count === 1 ? "date" : "dates"}`;
+
+function blockedMessage(dates: string[]): string {
+  const list =
+    dates.length === 0 ? "" : `: ${dates.map(formatNumericDate).join(", ")}`;
+  return `The menu cannot be replaced because Purchase Requests already exist on these dates${list}. Remove them from the file and upload it again.`;
+}
 
 export function createMenuService(deps: {
   repository: MenuRepository;
@@ -60,9 +76,13 @@ export function createMenuService(deps: {
       );
       const overlaps =
         dates.length === 0 ? [] : await repository.findExistingDates(dates);
+      const blockedDates =
+        await repository.findDatesWithPurchaseRequests(overlaps);
 
+      // Overlapping dates can be replaced after explicit confirmation, unless
+      // a Purchase Request exists on any of them (BR-08, J3a).
       let token: string | null = null;
-      if (parsed.errors.length === 0 && overlaps.length === 0) {
+      if (parsed.errors.length === 0 && blockedDates.length === 0) {
         const at = now().getTime();
         dropExpired(at);
         if (previews.size >= MAX_OPEN_PREVIEWS) {
@@ -74,6 +94,7 @@ export function createMenuService(deps: {
           fileName: input.fileName,
           uploadedBy: input.uploadedBy,
           expiresAt: at + PREVIEW_LIFETIME_MS,
+          replaces: overlaps,
         });
       }
 
@@ -92,15 +113,23 @@ export function createMenuService(deps: {
         warnings: parsed.warnings,
         errors: parsed.errors,
         overlaps,
+        blockedDates,
       };
     },
 
-    async confirm(token: string): Promise<{ batches: number; days: number }> {
+    async confirm(token: string, replace = false): Promise<MenuConfirmResult> {
       const held = previews.get(token);
       if (held === undefined || held.expiresAt <= now().getTime()) {
         previews.delete(token);
         throw new StateInvalidError(
           "This preview has expired. Please upload the file again.",
+        );
+      }
+      // Replacing needs the Admin's explicit yes. The preview stays open, so
+      // they can confirm it with the replacement.
+      if (held.replaces.length > 0 && !replace) {
+        throw new ConflictError(
+          `This file replaces the menu on ${dateCount(held.replaces.length)} that already have one. Confirm the replacement to import it.`,
         );
       }
       // One use only, so confirming twice cannot import twice.
@@ -109,22 +138,24 @@ export function createMenuService(deps: {
       const dates = held.batches.flatMap((batch) =>
         batch.days.map((day) => day.feedingDate),
       );
-      if ((await repository.findExistingDates(dates)).length > 0) {
+      // Only the dates the Admin saw in the preview may be replaced.
+      const result = await repository.saveBatches({
+        batches: held.batches,
+        fileName: held.fileName,
+        uploadedBy: held.uploadedBy,
+        replace: replace ? held.replaces : [],
+      });
+      if (result.kind === "overlap") {
         throw new ConflictError(OVERLAP_MESSAGE);
       }
-      try {
-        await repository.saveBatches({
-          batches: held.batches,
-          fileName: held.fileName,
-          uploadedBy: held.uploadedBy,
-        });
-      } catch (error) {
-        if (isUniqueViolation(error)) {
-          throw new ConflictError(OVERLAP_MESSAGE);
-        }
-        throw error;
+      if (result.kind === "blocked") {
+        throw new ConflictError(blockedMessage(result.dates));
       }
-      return { batches: held.batches.length, days: dates.length };
+      return {
+        batches: held.batches.length,
+        days: dates.length,
+        replaced: result.replaced,
+      };
     },
 
     async listBatches(input: { skip: number; take: number }) {

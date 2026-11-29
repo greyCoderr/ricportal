@@ -1246,3 +1246,20 @@ What remains, in order, when the Developer says memory is free:
   re-seed check "no report starting 2026-11-09" also ran at the later clock, where the seeded
   SUBMITTED report starts on that date. Counts and report states matched. The check now runs only
   at the test clock.
+
+### P2 (patch, 2026-11-29): J3(a) replace-on-import for the menu (DEC-058)
+
+- Tests first. Server `server/test/db/menu.db.test.ts`: the "S3 cut" test is replaced by the J3(a)
+  rule (the same file again can replace, only with `replace: true`; without it 409 and the token stays
+  usable), and new tests for: Purchase Requests listed in the preview with no token, a Purchase Request
+  made after the preview (409, dates in the message, menu unchanged), a partial replace (old batch
+  keeps its other day and its period shrinks), `replace: true` with no overlap, and an overlap that
+  appears after the preview even with `replace: true`.
+- Client `MenuUploadPanel.test.tsx`: the confirm body carries `replace`; the replace box and button;
+  blocked dates listed with no button. Seen failing on the old UI (3 tests), then 12 of 12.
+- Code: shared `menuConfirmSchema.replace`, `MenuPreview.blockedDates`, `MenuConfirmResult`; menu
+  repository and service; controller; client api, hook and `MenuPreviewResult`. Docs: API.md,
+  DECISIONS (DEC-058), SPRINT_SHORTCUTS.
+- Verified when the patch was written: client test file 12 of 12, `tsc -b shared client`, eslint and
+  prettier on the shared and client files. NOT verified there (no database, no Prisma engines): the
+  server typecheck, server lint and `menu.db.test.ts`.

@@ -83,23 +83,30 @@ export function useMenuImportFlow() {
         },
       });
     },
-    confirm: () => {
+    confirm: (replace = false) => {
       if (preview?.token === null || preview?.token === undefined) return;
-      confirmMutation.mutate(preview.token, {
-        onSuccess: (result) => {
-          toast.show({
-            kind: "success",
-            message: `Imported ${String(result.days)} feeding days from ${String(result.batches)} sheet(s).`,
-          });
-          setPreview(null);
-          setFile(null);
-          setInputKey((key) => key + 1);
+      confirmMutation.mutate(
+        { token: preview.token, replace },
+        {
+          onSuccess: (result) => {
+            const replaced =
+              result.replaced > 0
+                ? ` Replaced the menu on ${String(result.replaced)} date(s).`
+                : "";
+            toast.show({
+              kind: "success",
+              message: `Imported ${String(result.days)} feeding days from ${String(result.batches)} sheet(s).${replaced}`,
+            });
+            setPreview(null);
+            setFile(null);
+            setInputKey((key) => key + 1);
+          },
+          onError: (failure) => {
+            setPreview(null);
+            setError(failure.message);
+          },
         },
-        onError: (failure) => {
-          setPreview(null);
-          setError(failure.message);
-        },
-      });
+      );
     },
   };
 }
