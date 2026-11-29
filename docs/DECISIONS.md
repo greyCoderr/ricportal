@@ -844,3 +844,24 @@ Decision:
   checks the real header for production, development and test.
 - `AppConfig` now includes `NODE_ENV` (the server already passed the whole env); `testConfig` uses
   "test".
+
+## DEC-064: check:lite, the check for a 3.8 GB laptop (Plan 5, J4d)
+
+Context: `npm run check` chained typecheck, lint, format, every test project (two workers) and build
+through npm, and on the Developer's laptop runs were killed for memory (DEC-035, POLISH_LOG). Plan 5
+J4(d) asks for the ESLint heap and a sequential memory-lite check that `npm run check` uses. No
+question asked.
+Decision:
+- `scripts/check-lite.mjs` runs codegen, typecheck, lint, format, unit, db, client and build in this
+  order, each step in its own Node process started directly (no npm, npx or shell), so its memory is
+  freed before the next one and it behaves the same in PowerShell and on GitHub Actions. Tests use one
+  worker. The first failure stops the run and prints `npm run check -- --from=<step>` to resume.
+  `--skip=a,b` leaves steps out (db needs MySQL). It prints each step's time.
+- ESLint: heap 3072 MB as DEC-035 verified, changeable with `ESLINT_HEAP_MB` (1024 to 8192, checked
+  before anything runs), and `--cache` so a second run lints only changed files (`.eslintcache` is
+  ignored by git already).
+- Build: only the client's Vite build, since typecheck's `tsc -b` already built the server.
+- `npm run check` now calls `check:lite`; the old chain stays as `check:full`. The CI workflow keeps
+  its separate steps.
+- The planning part is tested (`scripts/check-lite.test.mjs`, unit project, which now includes
+  `scripts/**/*.test.mjs`).

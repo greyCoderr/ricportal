@@ -26,7 +26,9 @@
     "db:migrate": "npm run db:migrate -w @ricportal/server --",
     "db:seed": "npm run db:seed -w @ricportal/server",
     "db:seed:demo": "npm run db:seed:demo -w @ricportal/server",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build"
+    "check": "npm run check:lite --",
+    "check:lite": "node scripts/check-lite.mjs",
+    "check:full": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

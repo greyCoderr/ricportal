@@ -38,7 +38,8 @@ Never commit `.env` files.
 | `npm run db:migrate` | Applies migrations to the local database in `.env` (prisma migrate dev). New migration: `npm run db:migrate -- --name <name>` |
 | `npm run db:seed` | Upserts the default settings (safe to run again) |
 | `npm run db:check -w @ricportal/server` | Local database check: SELECT 1, TLS status, settings row count |
-| `npm run check` | Typecheck, lint, format check, tests and build. Must pass before every commit |
+| `npm run check` | Typecheck, lint, format check, tests and build, one step at a time in its own process with one test worker (DEC-064). Stops at the first failure; resume with `npm run check -- --from=<step>`, leave steps out with `--skip=db` (db needs MySQL). Steps: codegen, typecheck, lint, format, unit, db, client, build. `ESLINT_HEAP_MB` (1024 to 8192, default 3072) sets the ESLint heap. Must pass before every commit |
+| `npm run check:full` | The old chained check (two test workers), for a machine with more memory |
 
 If a variable in `.env` is missing or invalid, the server prints which ones and exits with code 1.
 It never prints the values.

@@ -19,6 +19,7 @@ export default defineConfig({
           include: [
             "shared/{src,test}/**/*.test.ts",
             "server/{src,test}/**/*.test.ts",
+            "scripts/**/*.test.mjs",
           ],
           exclude: ["**/node_modules/**", "**/dist/**", DB_TESTS],
         },

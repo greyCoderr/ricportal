@@ -1329,3 +1329,15 @@ What remains, in order, when the Developer says memory is free:
   sets "test".
 - Verified when the patch was written: `csp.test.ts` 6 of 6, eslint and prettier on the new files.
   NOT verified there (no Prisma engines): `pipeline.test.ts`, server typecheck.
+
+### P8 (patch, 2026-11-29): J4(d) check:lite (DEC-064)
+
+- Tests first: `scripts/check-lite.test.mjs` (8: order, one worker, ESLint heap and cache,
+  ESLINT_HEAP_MB range, --from, --skip, unknown step or option, node without a shell), seen failing
+  with no module, then 8 of 8. `vitest.config.mjs` unit project includes `scripts/**/*.test.mjs`.
+- Code: `scripts/check-lite.mjs`; `package.json` `check` uses `check:lite`, old chain is `check:full`;
+  README.
+- Run by hand when the patch was written: a bad option exits 2 with the message; `--from=format
+  --skip=unit,db,client` ran format and build and passed (10 s); a failing codegen (no Prisma engines
+  there) stopped with "check stopped at codegen ... resume with --from=codegen" and exit 1. NOT run
+  there: the full check (no Prisma engines, no database).
