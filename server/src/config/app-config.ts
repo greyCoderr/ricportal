@@ -2,6 +2,7 @@ import type { Env } from "./env.js";
 
 export type AppConfig = Pick<
   Env,
+  | "NODE_ENV"
   | "BODY_LIMIT"
   | "RATE_LIMIT_ENABLED"
   | "RATE_LIMIT_WINDOW_MS"

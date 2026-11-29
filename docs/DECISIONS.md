@@ -829,3 +829,18 @@ Decision:
   center already names the Teacher (one per center).
 - This replaces the DEC-040 words "the Report Type, Month and Teacher filters ... are left out" for
   the Month filter only.
+
+## DEC-063: upgrade-insecure-requests only in production (Plan 5, J4b)
+
+Context: Helmet adds `upgrade-insecure-requests` to the Content-Security-Policy by default. Locally the
+app runs on plain http (the laptop on port 3000, or a phone in the same network at
+http://192.168.x.x:3000); there the browser upgrades every script, style and image request to https,
+which nothing answers, so the page can come up blank. J4(a) of the plan (the API-only rate limit and
+the login limiter) was already done in AUD-016 and AUD-010, so this patch is J4(b). No question asked.
+Decision:
+- The directive is kept when NODE_ENV is production and removed otherwise (Helmet removes a default
+  directive given `null`). The rest of the policy is unchanged (DEC-022).
+- The directives moved to `server/src/core/middleware/csp.ts`, tested on their own; `pipeline.test.ts`
+  checks the real header for production, development and test.
+- `AppConfig` now includes `NODE_ENV` (the server already passed the whole env); `testConfig` uses
+  "test".

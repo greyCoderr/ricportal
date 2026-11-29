@@ -6,6 +6,7 @@ export const TEST_DEFAULT_PASSWORD = "TestDefault2026";
 // Rate limiting is off unless a test turns it on explicitly.
 export function testConfig(overrides: Partial<AppConfig> = {}): AppConfig {
   return {
+    NODE_ENV: "test",
     BODY_LIMIT: "100kb",
     RATE_LIMIT_ENABLED: false,
     RATE_LIMIT_WINDOW_MS: 60_000,

@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import express, { type Express } from "express";
 import helmet from "helmet";
 import type { AppConfig } from "../../config/app-config.js";
+import { cspDirectives } from "./csp.js";
 import { createGlobalRateLimit } from "./rate-limit.js";
 
 // Order (DEC-015): trust proxy, helmet, compression, rate limit, JSON body,
@@ -12,15 +13,8 @@ export function applyRequestPipeline(app: Express, config: AppConfig): void {
   app.set("trust proxy", config.TRUST_PROXY);
   app.use(
     helmet({
-      contentSecurityPolicy: {
-        // Helmet defaults, except (DEC-022): fonts only from this origin, and
-        // styles from this origin plus inline styles, which React and
-        // FullCalendar need.
-        directives: {
-          "font-src": ["'self'"],
-          "style-src": ["'self'", "'unsafe-inline'"],
-        },
-      },
+      // Helmet defaults with the changes in csp.ts (DEC-022, DEC-063).
+      contentSecurityPolicy: { directives: cspDirectives(config.NODE_ENV) },
     }),
   );
   app.use(compression());

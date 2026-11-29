@@ -67,6 +67,28 @@ describe("helmet", () => {
   });
 });
 
+describe("upgrade-insecure-requests (J4b)", () => {
+  async function csp(nodeEnv: AppConfig["NODE_ENV"]) {
+    const res = await request(appWith({ NODE_ENV: nodeEnv })).get(
+      "/api/health",
+    );
+    return String(res.headers["content-security-policy"]);
+  }
+
+  it("is sent in production", async () => {
+    expect(await csp("production")).toContain("upgrade-insecure-requests");
+  });
+
+  it("is not sent in development or test, so plain http works", async () => {
+    for (const nodeEnv of ["development", "test"] as const) {
+      const header = await csp(nodeEnv);
+      expect(header).not.toContain("upgrade-insecure-requests");
+      // The rest of the policy is unchanged.
+      expect(header).toContain("default-src 'self'");
+    }
+  });
+});
+
 describe("JSON body limit", () => {
   it("returns 413 PAYLOAD_TOO_LARGE without the parser message", async () => {
     const big = JSON.stringify({ text: "x".repeat(2048) });

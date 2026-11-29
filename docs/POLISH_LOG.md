@@ -1317,3 +1317,15 @@ What remains, in order, when the Developer says memory is free:
   AdminDashboardPage 11 of 11, TeacherHomePage 12 of 12, `tsc -b shared client`, eslint and prettier
   on the shared file and the reports feature. NOT verified there (no database, no Prisma engines):
   server typecheck and lint, `reports-filters.db.test.ts`.
+
+### P7 (patch, 2026-11-29): J4(b) upgrade-insecure-requests only in production (DEC-063)
+
+- J4(a) of the plan (API-only rate limit, login limiter) was already in the code (AUD-016, AUD-010),
+  so this is J4(b).
+- Tests first: new `csp.test.ts` (6, seen failing with no module, then passing) and two tests in
+  `pipeline.test.ts` on the real header. Helmet 8 checked by hand: `null` drops the directive, `[]`
+  keeps it.
+- Code: `csp.ts` (the directives), `pipeline.ts` uses it, `AppConfig` gets `NODE_ENV`, `testConfig`
+  sets "test".
+- Verified when the patch was written: `csp.test.ts` 6 of 6, eslint and prettier on the new files.
+  NOT verified there (no Prisma engines): `pipeline.test.ts`, server typecheck.
