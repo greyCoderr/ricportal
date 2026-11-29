@@ -1280,3 +1280,13 @@ What remains, in order, when the Developer says memory is free:
   27, `tsc -b shared client`, eslint and prettier on the shared and client files. NOT verified there
   (no database, no Prisma engines): server typecheck and lint, `settings.db.test.ts`,
   `permissions.db.test.ts`.
+
+### P4 (patch, 2026-11-29): J3(c) previous school years on Enrolled Students (DEC-060)
+
+- Tests first: four tests in `StudentsPage.test.tsx` (the select lists the current and four earlier
+  years; an earlier year is read-only with no Add Student; back to the current year; a year card
+  and the select agree), seen failing (4 of 11), then 11 of 11.
+- Code: `StudentsPage.tsx` only (select, notice, Add Student hidden on an earlier year, the empty
+  text names the year). No server change: the read-only rule and its db test were already there.
+- Verified when the patch was written: the test file 11 of 11, `tsc -b shared client`, eslint and
+  prettier on both files.

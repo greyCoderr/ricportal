@@ -6,6 +6,7 @@ import { QueryBoundary } from "../../../components/QueryBoundary";
 import { useToast } from "../../../components/toast/ToastProvider";
 import {
   Badge,
+  Banner,
   Button,
   ConfirmDialog,
   DateInput,
@@ -276,6 +277,17 @@ export function StudentsPage() {
   const archive = useSetStudentArchived();
   const currentYear = summary.data?.schoolYear;
   const shownYear = schoolYear ?? currentYear;
+  // J3(c): an earlier school year is shown read-only (the server refuses
+  // changes to it as well).
+  const pastYear = schoolYear !== undefined && schoolYear !== currentYear;
+  const yearChoices =
+    currentYear === undefined
+      ? []
+      : [currentYear, ...earlierSchoolYears(currentYear)];
+  const showYear = (year: string) => {
+    setSchoolYear(year === currentYear ? undefined : year);
+    setPage(1);
+  };
   const isArchived = archiving?.status === "ARCHIVED";
   const pageSize = students.data?.meta.pageSize ?? 20;
   const firstNumber = (page - 1) * pageSize + 1;
@@ -317,15 +329,17 @@ export function StudentsPage() {
               )}
             </FormField>
           </div>
-          <Button
-            variant="accent"
-            icon="plus"
-            onClick={() => {
-              void navigate("/students/new");
-            }}
-          >
-            Add Student
-          </Button>
+          {!pastYear && (
+            <Button
+              variant="accent"
+              icon="plus"
+              onClick={() => {
+                void navigate("/students/new");
+              }}
+            >
+              Add Student
+            </Button>
+          )}
           <Button
             variant="secondary"
             icon="download"
@@ -345,24 +359,55 @@ export function StudentsPage() {
               ? "Student List"
               : `Student List for ${yearOf(shownYear)}`}
           </h2>
-          <div className="w-40">
-            <FormField label="Status">
-              {(field) => (
-                <Select
-                  {...field}
-                  value={status}
-                  onChange={(event) => {
-                    setStatus(event.target.value as StudentStatus);
-                    setPage(1);
-                  }}
-                >
-                  <option value="ACTIVE">Active</option>
-                  <option value="ARCHIVED">Archived</option>
-                </Select>
-              )}
-            </FormField>
+          <div className="flex flex-wrap items-end gap-3">
+            {currentYear !== undefined && (
+              <div className="w-48">
+                <FormField label="School year">
+                  {(field) => (
+                    <Select
+                      {...field}
+                      value={shownYear}
+                      onChange={(event) => {
+                        showYear(event.target.value);
+                      }}
+                    >
+                      {yearChoices.map((year) => (
+                        <option key={year} value={year}>
+                          {year === currentYear ? `${year} (current)` : year}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </FormField>
+              </div>
+            )}
+            <div className="w-40">
+              <FormField label="Status">
+                {(field) => (
+                  <Select
+                    {...field}
+                    value={status}
+                    onChange={(event) => {
+                      setStatus(event.target.value as StudentStatus);
+                      setPage(1);
+                    }}
+                  >
+                    <option value="ACTIVE">Active</option>
+                    <option value="ARCHIVED">Archived</option>
+                  </Select>
+                )}
+              </FormField>
+            </div>
           </div>
         </div>
+        {pastYear && (
+          <div className="mb-3">
+            <Banner tone="info">
+              School year {schoolYear} is read-only. Its records can be viewed
+              but no longer changed.
+            </Banner>
+          </div>
+        )}
         <QueryBoundary
           query={students}
           errorTitle={`Could not load the students of ${center}.`}
@@ -372,9 +417,11 @@ export function StudentsPage() {
               title={
                 search.trim() !== ""
                   ? `No student at ${center} matches "${search.trim()}".`
-                  : status === "ACTIVE"
-                    ? `No students enrolled at ${center} yet.`
-                    : `No archived students at ${center}.`
+                  : pastYear
+                    ? `No ${status === "ACTIVE" ? "" : "archived "}students at ${center} in school year ${schoolYear}.`
+                    : status === "ACTIVE"
+                      ? `No students enrolled at ${center} yet.`
+                      : `No archived students at ${center}.`
               }
             />
           ) : (
@@ -415,8 +462,7 @@ export function StudentsPage() {
                 aria-label={`View All, Student List for ${yearOf(year)}`}
                 className="inline-flex min-h-11 items-center text-15 tracking-label text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text"
                 onClick={() => {
-                  setSchoolYear(year === currentYear ? undefined : year);
-                  setPage(1);
+                  showYear(year);
                 }}
               >
                 View All

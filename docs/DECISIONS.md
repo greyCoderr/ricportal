@@ -773,3 +773,20 @@ Decision:
   transaction. After a save the other cached queries are refreshed, because budgets and student
   lists depend on these values. The Teacher and the Parent never load it.
 - Figma has no frame for this card. It uses the Profile page's section style (Developer-designed).
+
+## DEC-060: Previous school years on Enrolled Students (Plan 5, J3c)
+
+Context: F3 built Figma's year cards (78:260: "Student List for 2025 ... View All") and the server
+already keeps earlier years read-only (`isEditable`, and 422 on any write, tested in
+`students.db.test.ts`). Plan 5 J3(c) asks for a school year selector with past years read-only.
+No question asked.
+Decision:
+- A "School year" select beside Status lists the current year, marked "(current)", and the four
+  before it, the same years as the cards. The select and the cards move one selection, so they
+  always show the same year.
+- An earlier year shows an info notice "School year YYYY-YYYY is read-only ...", hides Add Student
+  (a new child always goes into the current year), and has no edit or archive icons (rows are not
+  editable). Its empty list says which year it is.
+- Client only: no API change. The Child's Record of an earlier-year child was already read-only.
+- Figma has no select here; it is added beside Status in the same field style. The cards stay as
+  the frame shows them (UI_SPEC and the plan both kept).
