@@ -206,6 +206,45 @@ describe("ProfilePage (D11)", () => {
     expect(screen.getAllByText("System Administrator").length).toBe(2);
   });
 
+  it("J3(b): only the Admin's profile has the System Settings card", async () => {
+    mockApi({
+      "GET /api/auth/profile": ok({
+        ...PROFILE,
+        role: "ADMIN",
+        centerId: null,
+        centerName: null,
+      }),
+      "GET /api/auth/profile/activity": ok({
+        role: "ADMIN",
+        teachersManaged: 28,
+        enrolledStudents: 412,
+        reportsGenerated: 18,
+        loginsThisMonth: 24,
+      }),
+      "GET /api/settings": ok({
+        perChildDailyRate: "25.00",
+        currentSchoolYear: "2026-2027",
+        approvedByName: "",
+        approvedByTitle: "",
+        notedByName: "",
+        notedByTitle: "",
+      }),
+    });
+    renderPage();
+    const card = await screen.findByRole("region", { name: "System Settings" });
+    expect(await within(card).findByText("PHP 25.00")).toBeDefined();
+  });
+
+  it("J3(b): a Teacher's profile has no System Settings card", async () => {
+    const calls = mockApi(READ);
+    renderPage();
+    expect(await screen.findByText("Total Enrolled Students")).toBeDefined();
+    expect(screen.queryByRole("region", { name: "System Settings" })).toBe(
+      null,
+    );
+    expect(calls.some((call) => call.path === "/api/settings")).toBe(false);
+  });
+
   it("Plan 4 D9: four stat cards with the real counts and Figma's links", async () => {
     mockApi(READ);
     renderPage();

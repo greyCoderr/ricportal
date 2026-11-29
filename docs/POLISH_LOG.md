@@ -1263,3 +1263,20 @@ What remains, in order, when the Developer says memory is free:
 - Verified when the patch was written: client test file 12 of 12, `tsc -b shared client`, eslint and
   prettier on the shared and client files. NOT verified there (no database, no Prisma engines): the
   server typecheck, server lint and `menu.db.test.ts`.
+
+### P3 (patch, 2026-11-29): J3(b) Admin System settings (DEC-059)
+
+- Tests first. New `server/test/db/settings.db.test.ts` (defaults, save and normalise, the rate's
+  ends, bad rate, year and names save nothing, empty body, unknown keys, a new school year changes
+  the current children, and the rate changes an open day but not a locked one); two rows in the
+  permission matrix; `shared/src/settings.test.ts` (rules and rate normalising, 5 tests);
+  `client/src/features/settings/SystemSettings.test.tsx` (4 tests); two tests in
+  `ProfilePage.test.tsx` (only the Admin has the card; the Teacher never loads it), the Admin one
+  seen failing before the ProfilePage change.
+- Code: shared `settings.ts`; server settings repository (readMany, writeMany), service, routes,
+  mount in `api.ts`; client settings hooks and `SystemSettingsCard`, shown on the Admin Profile.
+  Docs: API.md (81 endpoints), DECISIONS (DEC-059), SPRINT_SHORTCUTS.
+- Verified when the patch was written: shared test 5 of 5, SystemSettings 4 of 4, ProfilePage 27 of
+  27, `tsc -b shared client`, eslint and prettier on the shared and client files. NOT verified there
+  (no database, no Prisma engines): server typecheck and lint, `settings.db.test.ts`,
+  `permissions.db.test.ts`.

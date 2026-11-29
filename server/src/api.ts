@@ -61,6 +61,11 @@ import {
 } from "./modules/menu/menu.routes.js";
 import { createMenuService } from "./modules/menu/menu.service.js";
 import { createSettingsRepository } from "./modules/settings/settings.repository.js";
+import {
+  createSettingsController,
+  createSettingsRouter,
+} from "./modules/settings/settings.routes.js";
+import { createSettingsService } from "./modules/settings/settings.service.js";
 import { createStudentsController } from "./modules/students/students.controller.js";
 import { createStudentsRepository } from "./modules/students/students.repository.js";
 import {
@@ -166,6 +171,13 @@ export function buildApiMounts(deps: ApiDeps): ApiMount[] {
   );
 
   mounts.push(
+    {
+      path: "/api/settings",
+      router: createSettingsRouter(
+        createSettingsController(createSettingsService(settings)),
+        authenticate,
+      ),
+    },
     {
       path: "/api/dashboard",
       router: createDashboardRouter(

@@ -750,3 +750,26 @@ Decision:
   the button "Replace and import", enabled only when ticked. The tick is kept per preview token.
 - This replaces the DEC-045 line "A file that overlaps menu dates already imported is still refused,
   with no Confirm button" and the DEC-036 line "`replaceOverlap` is not built (S3 cut)".
+
+## DEC-059: Admin System settings on the Admin Profile (Plan 5, J3b)
+
+Context: S4 cut the rate screen and the signatories screen; the values came from the seed. Plan 5
+J3(b) restores them as one "System settings" area reached from the Admin Profile, not a new sidebar
+item. No question asked.
+Decision:
+- `GET /api/settings` and `PATCH /api/settings`, Admin only, over the existing settings table and its
+  keys (`perChildDailyRate`, `currentSchoolYear`, `approvedByName`, `approvedByTitle`, `notedByName`,
+  `notedByTitle`). No schema change. The rules live in shared `settings.ts`, so the form and the
+  server check the same thing.
+- Daily rate: 0 to 1000, at most two decimals, stored with two, normalised on the string (no float).
+  It changes only days that are not locked: the editor reads it live and a lock freezes it (BR-10),
+  so no extra code was needed for "affects only OPEN days"; a db test proves it.
+- School year: YYYY-YYYY with consecutive years. Changing it changes which children are current;
+  earlier years stay readable through the school year filter (J3c). No warning dialog is added.
+- Signatories: trimmed, at most 100 characters, empty allowed (the PDFs then print a blank line, as
+  before).
+- UI: a "System Settings" card under the Admin's Personal Information and Account Security cards, with
+  "Edit Settings" opening a dialog. The form sends all six fields; the server writes them in one
+  transaction. After a save the other cached queries are refreshed, because budgets and student
+  lists depend on these values. The Teacher and the Parent never load it.
+- Figma has no frame for this card. It uses the Profile page's section style (Developer-designed).

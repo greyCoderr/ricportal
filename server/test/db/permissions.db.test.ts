@@ -77,6 +77,8 @@ export const MATRIX: Row[] = [
   ["patch", "/api/progress/:id", T],
   ["delete", "/api/progress/:id", T],
   ["get", "/api/enrollment-form.pdf", AT],
+  ["get", "/api/settings", A],
+  ["patch", "/api/settings", A],
   ["post", "/api/menu/imports/preview", A],
   ["post", "/api/menu/imports/confirm", A],
   ["get", "/api/menu/batches", A],

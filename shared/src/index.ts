@@ -19,6 +19,7 @@ export * from "./accounts.js";
 export * from "./dates.js";
 export * from "./students.js";
 export * from "./menu.js";
+export * from "./settings.js";
 export * from "./purchase.js";
 export * from "./liquidation.js";
 export * from "./format.js";

@@ -21,7 +21,7 @@ Everything left out or simplified to reach the demo on Tue 2026-11-10. Each row 
 | S2 | Admin students-by-center screen | The API: `GET /api/students?centerId=`, summary and Child's Record reads for the Admin. The nav item is removed | A page with a center select and a read-only table |
 | S3 | Replacing overlapping menu dates | Restored in J3(a) (DEC-058): replace after an explicit tick, refused on dates with Purchase Requests | Done |
 | S3 | Calendar week view | Month on desktop, list on phones | A FullCalendar view button |
-| S4 | Rate setting screen | The seeded `perChildDailyRate` | A Settings page for the Admin |
+| S4 | Rate setting screen | Restored in J3(b) (DEC-059): System Settings on the Admin Profile | Done |
 | S4 | Today's Feeding card on the Teacher home | The Calendar page | A card on the home page reading the calendar API |
 | S4 | Autosave retry polish | Per-row Saving, Saved and Failed with one Retry button | Backoff and retry-all |
 | S5 | Transmittal Checklist beyond the placeholder | A clean page titled "layout pending the official copy" (A-09) | The real layout from a clear copy |
@@ -52,7 +52,7 @@ Everything left out or simplified to reach the demo on Tue 2026-11-10. Each row 
 
 | Phase 6 item | Instead | To restore |
 | --- | --- | --- |
-| Signatories settings screen and endpoint | No screen (settings screens are out). The PDFs read approvedByName, approvedByTitle, notedByName and notedByTitle from the settings table; blank by default | A Settings page for the Admin |
+| Signatories settings screen and endpoint | Restored in J3(b) (DEC-059): `GET/PATCH /api/settings` and System Settings on the Admin Profile; the PDFs read the same keys | Done |
 | Blocking days link back to their day panels | A plain list of the days in the confirm dialog | Links that open the day panel |
 | report_versions table | A version number on the report, and one snapshot per version | Add with file uploads (Objective 3) |
 

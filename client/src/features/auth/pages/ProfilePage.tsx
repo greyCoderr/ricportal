@@ -18,6 +18,7 @@ import { QueryBoundary } from "../../../components/QueryBoundary";
 import { Banner, Button, EmptyState, Modal } from "../../../components/ui";
 import { formatInstantDate, formatInstantTime } from "../../../lib/format";
 import { useZodForm } from "../../../lib/use-zod-form";
+import { SystemSettingsCard } from "../../settings/SystemSettings";
 import {
   AccountSecurityCard,
   PersonalInformationCard,
@@ -316,6 +317,11 @@ function ProfileDetails({ profile }: { profile: ProfileDto }) {
           }}
         />
       </div>
+      {profile.role === "ADMIN" && (
+        <div className="mt-4">
+          <SystemSettingsCard />
+        </div>
+      )}
       {dialog === "edit" && (
         <EditProfileDialog profile={profile} onClose={close} />
       )}

@@ -22,8 +22,9 @@ Every endpoint that exists now: method and path, role, request fields, response 
 
 ## Endpoint index (Plan 5 J5, 2026-11-18)
 
-All 79 endpoints, generated from `MATRIX` in `server/test/db/permissions.db.test.ts` and counted
-against the routers in `server/src/modules/*/*.routes.ts` (79 there too). The matrix test fails when a
+All 81 endpoints, generated from `MATRIX` in `server/test/db/permissions.db.test.ts` and counted
+against the routers in `server/src/modules/*/*.routes.ts` (81 there too; the two `/api/settings`
+routes were added in J3(b), DEC-059). The matrix test fails when a
 route is missing from it, so this list is complete as of commit "ci: GitHub Actions workflow". Every
 role-guarded route also answers 403 during a forced password change. Center scope: a Teacher or Parent
 asking for a row of another center gets 404. Details are in the sections below, by sprint.
@@ -79,6 +80,8 @@ asking for a row of another center gets 404. Details are in the sections below, 
 | PATCH | `/api/progress/:id` | Teacher |
 | DELETE | `/api/progress/:id` | Teacher |
 | GET | `/api/enrollment-form.pdf` | Admin, Teacher |
+| GET | `/api/settings` | Admin |
+| PATCH | `/api/settings` | Admin |
 | POST | `/api/menu/imports/preview` | Admin |
 | POST | `/api/menu/imports/confirm` | Admin |
 | GET | `/api/menu/batches` | Admin |
@@ -311,3 +314,10 @@ Money travels as decimal strings, computed on the server with half-up rounding t
 | GET /api/auth/profile/teacher-summary | TEACHER | Plan 4 D9, own data only. Query `page` (default 1), `pageSize` (1 to 50, default 5). `data`: `teacherCode` (RIC-{Manila year of created_at}-{id padded to 3}), `centerName`, `createdAt`, `counts` (`enrolledStudents`: ACTIVE in the current school year of the own center; `submittedReports`, `pendingReports` (SUBMITTED), `returnedReports` (NEED_REVISION): the caller's own LIQUIDATION reports), `reports` (one page, newest first: `id`, `code` {Manila year}-{id padded to 3}, `type`, `submittedAt`, `status`), `activity` (latest 10: `at`, `reportCode`, `text`: "Report submitted.", "Report resubmitted.", "Returned for revision." or "Admin approved the report."). `meta`: `page`, `pageSize`, `total` of the reports. 400 for a bad page, 403 for Admin and Parent |
 | GET /api/child-records (Plan 3 D10) | Teacher | The own center's ACTIVE children of the current school year, paginated, `q` for the name: the student fields plus `records: { conferences, homeVisits, progress }`, counting live entries. The center comes from the login |
 | GET /api/auth/logins | Every role | The caller's last 10 logins, newest first: `[{ at }]`. 403 during a forced password change |
+
+## Plan 5 J3(b): System settings (DEC-059)
+
+| Endpoint | Role | Change |
+| --- | --- | --- |
+| GET /api/settings | Admin | New. `{ perChildDailyRate, currentSchoolYear, approvedByName, approvedByTitle, notedByName, notedByTitle }`, all strings. A missing rate is "25.00", a missing year "2026-2027", a missing signatory "" |
+| PATCH /api/settings | Admin | New. Any of those six fields; only the fields sent change, unknown keys are dropped, and one field at least is required. `perChildDailyRate`: 0 to 1000, at most two decimals, stored with two ("30.5" as "30.50"). `currentSchoolYear`: YYYY-YYYY, the second year one more than the first. Signatories: trimmed, at most 100 characters, "" clears one. All saved together or none. Returns the settings. 400 with field details. The rate changes only days that are not locked (a locked day keeps its frozen rate, BR-10); the school year changes which children are current |
