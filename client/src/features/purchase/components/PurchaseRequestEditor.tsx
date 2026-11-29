@@ -13,6 +13,7 @@ import {
 import { formatDate, formatMenuName, formatPeso } from "../../../lib/format";
 import type { AnyPurchaseRequest, PrAction } from "../api";
 import { usePrAction, usePurchaseRequest } from "../hooks";
+import { BudgetLine } from "./BudgetLine";
 import { PrStatusBadge } from "./PrStatusBadge";
 import { PurchaseItemsTable } from "./PurchaseItemsTable";
 
@@ -61,25 +62,6 @@ const READ_COLUMNS: LedgerColumn<PurchaseItemDto>[] = [
     render: (r) => money(r.total),
   },
 ];
-
-function BudgetLine({ pr }: { pr: AnyPurchaseRequest }) {
-  if (pr.budget === undefined || pr.ratePerChild === undefined) {
-    return null;
-  }
-  return (
-    <div className="flex flex-col gap-1 text-13">
-      <p className="tabular-nums">
-        Budget {formatPeso(pr.budget)} = {pr.enrolledCount} children x{" "}
-        {formatPeso(pr.ratePerChild)}
-      </p>
-      {pr.isOverBudget === true && (
-        <p className="font-medium text-warning-text">
-          The sub-total is over the budget.
-        </p>
-      )}
-    </div>
-  );
-}
 
 function PrHeader({ pr }: { pr: AnyPurchaseRequest }) {
   return (

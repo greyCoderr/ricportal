@@ -23,7 +23,7 @@ Everything left out or simplified to reach the demo on Tue 2026-11-10. Each row 
 | S3 | Calendar week view | Month on desktop, list on phones | A FullCalendar view button |
 | S4 | Rate setting screen | Restored in J3(b) (DEC-059): System Settings on the Admin Profile | Done |
 | S4 | Today's Feeding card on the Teacher home | The Calendar page | A card on the home page reading the calendar API |
-| S4 | Autosave retry polish | Per-row Saving, Saved and Failed with one Retry button | Backoff and retry-all |
+| S4 | Autosave retry polish | Restored in J3(d) (DEC-061): automatic tries after 2, 4 and 8 s, and at once when the connection returns; Retry stays on the row | Done (no retry-all button) |
 | S5 | Transmittal Checklist beyond the placeholder | A clean page titled "layout pending the official copy" (A-09) | The real layout from a clear copy |
 | S5 | Admin queue filters | A status filter since F4 | Filters by center and month |
 
@@ -42,9 +42,9 @@ Everything left out or simplified to reach the demo on Tue 2026-11-10. Each row 
 | Phase 5 item | Instead | To restore |
 | --- | --- | --- |
 | Editor rows inside the ledger table, with cards under 768 px | Since F2 the Figma table with a pencil on each row; the fields open under the row. LedgerTable is used for the read-only view (locked days and the Admin) | Nothing |
-| Progress bar on the budget line | The budget line in words, and a warning sentence when over budget (warning-text) | A bar using tokens |
+| Progress bar on the budget line | Restored in J3(d) (DEC-061): a bar of the share used, and the amount left or over | Done |
 | Searchable multi-select of Parents | Since F2 the week team dropdowns and the day checkboxes (D4) | Add a search box if a center has many parents |
-| Automatic retry when the connection returns | A Retry button on the row (S4 cut) | Listen for the online event |
+| Automatic retry when the connection returns | Restored in J3(d) (DEC-061): the online event sends failed rows again | Done |
 | Replace-import guard (BR-08) | Built in J3(a) (DEC-058): checked in the preview and again inside the save transaction | Done |
 | Parents panel in Figma 393:1133 (Parents assigned) | Shown since F2 (D2) | Nothing |
 

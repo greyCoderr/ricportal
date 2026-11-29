@@ -6,10 +6,13 @@ import type { RowState } from "../use-row-autosave";
 export function SaveState({
   state,
   message,
+  autoRetry = false,
   onRetry,
 }: {
   state: RowState;
   message: string | null;
+  // J3(d): the row will be tried again without a click.
+  autoRetry?: boolean;
   onRetry: () => void;
 }) {
   return (
@@ -27,7 +30,10 @@ export function SaveState({
       {state === "conflict" && <p className="text-warning-text">{message}</p>}
       {state === "failed" && (
         <span className="flex flex-wrap items-center gap-2 text-danger-text">
-          <span>Failed{message === null ? "" : `: ${message}`}</span>
+          <span>
+            Failed{message === null ? "" : `: ${message}`}
+            {autoRetry ? " Trying again shortly." : ""}
+          </span>
           <Button variant="secondary" onClick={onRetry}>
             Retry
           </Button>

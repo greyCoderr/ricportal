@@ -790,3 +790,22 @@ Decision:
 - Client only: no API change. The Child's Record of an earlier-year child was already read-only.
 - Figma has no select here; it is added beside Status in the same field style. The cards stay as
   the frame shows them (UI_SPEC and the plan both kept).
+
+## DEC-061: Budget bar and Retry polish on the Purchase Request editor (Plan 5, J3d)
+
+Context: S4 cut the bar on the budget line, the retry backoff and the retry when the connection
+returns (docs/SPRINT_SHORTCUTS.md). Plan 5 J3(d) restores them. No question asked.
+Decision:
+- Budget bar: under the budget line, a bar of the share of the budget the sub-total uses
+  (`role="progressbar"`, label "Budget used", the real share in `aria-valuetext`), then
+  "PHP X used (N%), PHP Y left." or "... PHP Y over the budget.". The bar is success green, or
+  danger-text red when over, both 3:1 or better on white; it never passes 100 % wide. The share is
+  rounded down, so a cent under never reads 100 %. Counted in whole cents, no float. The server's
+  `isOverBudget` still drives the warning sentence. A budget of 0 with anything bought reads as over.
+  Shown wherever the budget is (editor and locked view); never for a Parent (DEC-026).
+- Retry: after a network failure or a 5xx, a row tries again after 2, 4 and 8 seconds, then waits;
+  "Trying again shortly." shows beside Failed while a try is coming. A 4xx (a refused value) is not
+  tried again on its own. The `online` event sends every failed row again at once. Retry on the row
+  stays, sends at once and starts the waits again. A 409 is handled as before (refresh, no retry).
+- No "retry all" button: each row already tries again by itself, and the online event covers the
+  usual case of many failed rows. Figma has no frame for either part (Developer-designed, tokens).

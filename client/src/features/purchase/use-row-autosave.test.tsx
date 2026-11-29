@@ -3,7 +3,11 @@ import { act, render, screen } from "@testing-library/react";
 import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../lib/api";
-import { useRowAutosave, type RowSave } from "./use-row-autosave";
+import {
+  RETRY_DELAYS_MS,
+  useRowAutosave,
+  type RowSave,
+} from "./use-row-autosave";
 
 const ITEM: PurchaseItemDto = {
   id: 1,
@@ -38,7 +42,12 @@ function Harness(props: {
   useEffect(() => {
     expose(current);
   });
-  return <p>state: {current.state}</p>;
+  return (
+    <>
+      <p>state: {current.state}</p>
+      <p>auto retry: {current.autoRetry ? "yes" : "no"}</p>
+    </>
+  );
 }
 
 function deferred<T>() {
@@ -278,5 +287,138 @@ describe("useRowAutosave", () => {
     });
     await settle();
     expect(onSaved).toHaveBeenCalledTimes(1);
+  });
+  // J3(d), the S4 cut "backoff": a network or server failure is tried again
+  // after 2, 4 and 8 seconds, then waits for Retry.
+  it("J3(d): a network failure is tried again after 2, 4 and 8 seconds, then stops", async () => {
+    const network = () =>
+      new ApiError(0, "NETWORK_ERROR", "Cannot reach the server.");
+    const save = vi
+      .fn<RowSave>()
+      .mockImplementation(() => Promise.reject(network()));
+    render(<Harness item={ITEM} save={save} />);
+    act(() => {
+      hook.setField("quantity", "2");
+      hook.flush();
+    });
+    await settle();
+    expect(screen.getByText("state: failed")).toBeDefined();
+    expect(screen.getByText("auto retry: yes")).toBeDefined();
+    expect(RETRY_DELAYS_MS).toEqual([2000, 4000, 8000]);
+
+    for (const [index, delay] of RETRY_DELAYS_MS.entries()) {
+      act(() => {
+        vi.advanceTimersByTime(delay - 1);
+      });
+      expect(save).toHaveBeenCalledTimes(index + 1);
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(save).toHaveBeenCalledTimes(index + 2);
+      await settle();
+    }
+    // Three automatic tries used: it now waits for Retry.
+    expect(screen.getByText("state: failed")).toBeDefined();
+    expect(screen.getByText("auto retry: no")).toBeDefined();
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(save).toHaveBeenCalledTimes(4);
+    expect(save).toHaveBeenLastCalledWith({ version: 1, quantity: "2" });
+  });
+
+  it("J3(d): an automatic try that works shows Saved and stops trying", async () => {
+    const save = vi
+      .fn<RowSave>()
+      .mockRejectedValueOnce(new ApiError(500, "INTERNAL", "Server error."))
+      .mockResolvedValueOnce({ ...ITEM, version: 2 });
+    render(<Harness item={ITEM} save={save} />);
+    act(() => {
+      hook.setField("quantity", "2");
+      hook.flush();
+    });
+    await settle();
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    await settle();
+    expect(screen.getByText("state: saved")).toBeDefined();
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  it("J3(d): a validation error is not tried again on its own", async () => {
+    const save = vi
+      .fn<RowSave>()
+      .mockRejectedValue(
+        new ApiError(400, "VALIDATION_ERROR", "Some fields are not valid.", [
+          { field: "quantity", message: "Enter a number." },
+        ]),
+      );
+    render(<Harness item={ITEM} save={save} />);
+    act(() => {
+      hook.setField("quantity", "x");
+      hook.flush();
+    });
+    await settle();
+    expect(screen.getByText("state: failed")).toBeDefined();
+    expect(screen.getByText("auto retry: no")).toBeDefined();
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("J3(d): Retry during a wait sends at once and does not send twice", async () => {
+    const save = vi
+      .fn<RowSave>()
+      .mockRejectedValueOnce(new ApiError(0, "NETWORK_ERROR", "Offline."))
+      .mockResolvedValueOnce({ ...ITEM, version: 2 });
+    render(<Harness item={ITEM} save={save} />);
+    act(() => {
+      hook.setField("quantity", "2");
+      hook.flush();
+    });
+    await settle();
+    act(() => {
+      hook.retry();
+    });
+    expect(save).toHaveBeenCalledTimes(2);
+    await settle();
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("state: saved")).toBeDefined();
+  });
+
+  it("J3(d): when the connection returns, a failed row is sent again at once", async () => {
+    const save = vi
+      .fn<RowSave>()
+      .mockRejectedValueOnce(new ApiError(0, "NETWORK_ERROR", "Offline."))
+      .mockResolvedValueOnce({ ...ITEM, version: 2 });
+    render(<Harness item={ITEM} save={save} />);
+    act(() => {
+      hook.setField("quantity", "2");
+      hook.flush();
+    });
+    await settle();
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(save).toHaveBeenCalledTimes(2);
+    await settle();
+    expect(screen.getByText("state: saved")).toBeDefined();
+  });
+
+  it("J3(d): the online event does nothing when nothing failed", () => {
+    const save = vi.fn<RowSave>().mockResolvedValue({ ...ITEM, version: 2 });
+    render(<Harness item={ITEM} save={save} />);
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(save).not.toHaveBeenCalled();
   });
 });

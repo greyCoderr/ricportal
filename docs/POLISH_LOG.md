@@ -1290,3 +1290,16 @@ What remains, in order, when the Developer says memory is free:
   text names the year). No server change: the read-only rule and its db test were already there.
 - Verified when the patch was written: the test file 11 of 11, `tsc -b shared client`, eslint and
   prettier on both files.
+
+### P5 (patch, 2026-11-29): J3(d) budget bar and Retry polish (DEC-061)
+
+- Tests first. New `budget.test.ts` (6) and `BudgetLine.test.tsx` (3); six new tests in
+  `use-row-autosave.test.tsx` (backoff 2, 4, 8 s then stop; a try that works stops; no automatic try
+  after a 4xx; Retry during a wait sends once; the online event; online with nothing failed). On the
+  old hook three of them failed for the right reason; the other three guard against a regression.
+  The test harness shows the auto-retry flag on its own line, so the existing tests read as before.
+- Code: `budget.ts`, `BudgetLine.tsx` (moved out of the editor, with the bar), the autosave hook,
+  `SaveState`, `PurchaseItemsTable`, `PurchaseRequestEditor`.
+- Verified when the patch was written: autosave 16 of 16, budget 6 of 6, BudgetLine 3 of 3,
+  ParentDayScreen 9 of 9, AssignParentsModal 10 of 10, `tsc -b shared client`, eslint and prettier on
+  the purchase feature. No server change.

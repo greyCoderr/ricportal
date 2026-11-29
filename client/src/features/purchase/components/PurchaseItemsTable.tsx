@@ -112,6 +112,7 @@ function ItemEditor({
         <SaveState
           state={row.state}
           message={row.message}
+          autoRetry={row.autoRetry}
           onRetry={row.retry}
         />
         <div className="ml-auto flex gap-2">
