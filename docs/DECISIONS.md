@@ -865,3 +865,16 @@ Decision:
   its separate steps.
 - The planning part is tested (`scripts/check-lite.test.mjs`, unit project, which now includes
   `scripts/**/*.test.mjs`).
+
+## DEC-065: Lazy page routes; the entry script under 500 kB (Plan 5, J4e)
+
+Context: the production build put the whole client in one script of about 864 kB (minified), and Vite
+warned about a chunk over 500 kB. Plan 5 J4(e) asks for lazy routes so the main script is under 500 kB.
+No question asked.
+Decision:
+- Every page route except the login screen loads on its first visit with React Router's `lazy`
+  (`client/src/app/lazy-page.ts`, `lazyPage(() => import(...), "Name")`). The guards, the login page
+  and the `/submit-report` placeholder (it takes a `title` prop, which a lazy route cannot pass) stay
+  in the entry script.
+- Result: main script 248.7 kB (77 kB gzip), down from 864 kB; the build gives no chunk warning.
+- Not changed: routes, paths, roles and guards. Only how each page's module is loaded.

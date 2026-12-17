@@ -1341,3 +1341,14 @@ What remains, in order, when the Developer says memory is free:
   --skip=unit,db,client` ran format and build and passed (10 s); a failing codegen (no Prisma engines
   there) stopped with "check stopped at codegen ... resume with --from=codegen" and exit 1. NOT run
   there: the full check (no Prisma engines, no database).
+
+### P9 (patch, 2026-12-17): J4(e) code splitting with lazy routes (DEC-065)
+
+- Tests first: `client/src/app/lazy-page.test.ts` (2: module not loaded until visited, resolves the
+  named export) seen failing with no module; `client/src/app/router.test.tsx` (2: at least 20 lazy
+  routes each load a component; login stays eager) seen failing with 0 lazy routes, then 2 of 2 each.
+- Code: `client/src/app/lazy-page.ts`, `client/src/app/router.tsx`.
+- Measured: `vite build` main script 864 kB before, 248.7 kB after (77 kB gzip); no chunk warning.
+- Checked here: prettier, eslint and `tsc -p client --noEmit` clean on the changed files.
+- NOT verified: the browser check of lazy pages on the built app (each page opens on first visit
+  and the guards still redirect); the full `npm run check` on the laptop.
