@@ -1352,3 +1352,13 @@ What remains, in order, when the Developer says memory is free:
 - Checked here: prettier, eslint and `tsc -p client --noEmit` clean on the changed files.
 - NOT verified: the browser check of lazy pages on the built app (each page opens on first visit
   and the guards still redirect); the full `npm run check` on the laptop.
+
+### P10 (patch, 2026-12-27): the Admin dashboard test no longer depends on today's date
+
+- Found while checking P9: "D2: a mini calendar of day numbers" in `AdminDashboardPage.test.tsx` failed
+  on 2026-12-26 with and without P9. Its fake menu day is 2026-11-04, but the mini calendar opens on
+  the current month, so the day is on screen only while that month shows it.
+- Fix: the test file fixes the clock at 2026-11-10 (Date only). Test code only; no assertion was
+  changed and the page is unchanged.
+- Checked here on 2026-12-27 with P9 applied: unit 352 of 352, db 680 of 680 (MariaDB on Linux, not
+  XAMPP), client 592 of 592 on one worker, and again at 2027-02-28 (client 592, unit 352).

@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithQuery } from "../../../../test/render";
 
 // FullCalendar needs a real browser; the dashboard must not use it (Plan 4 D2).
@@ -91,7 +91,18 @@ function renderPage() {
   );
 }
 
+// The mini calendar opens on the current month and the fake menu day is in
+// November 2026, so the clock is fixed there. Only Date is faked; the real
+// timers keep findBy* working.
+beforeEach(() => {
+  vi.useFakeTimers({
+    toFake: ["Date"],
+    now: new Date("2026-11-10T12:00:00+08:00"),
+  });
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
