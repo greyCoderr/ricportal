@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { manilaToday, mondayOf, addDays } from "@ricportal/shared";
+import { addDays, manilaToday, mondayOf, monthRange } from "@ricportal/shared";
 import { fromDbDate, toDbDate } from "../src/core/dates.js";
 import { hashPassword } from "../src/core/password.js";
 import type { AuthUser } from "../src/core/scope.js";
@@ -14,6 +14,7 @@ import { createMenuService } from "../src/modules/menu/menu.service.js";
 import { createPurchaseRequestsRepository } from "../src/modules/purchase-requests/purchase-requests.repository.js";
 import { createPurchaseRequestsService } from "../src/modules/purchase-requests/purchase-requests.service.js";
 import { createSettingsRepository } from "../src/modules/settings/settings.repository.js";
+import { fillDemoMenu } from "./demo-menu.js";
 
 // The demo state (sprint plan S6). Everything here is fake and local only.
 const DEMO_PASSWORD = "Demo2026!";
@@ -231,6 +232,18 @@ export async function seedDemo(
     await menu.confirm(preview.token);
   }
 
+  // Whole months around the demo: three report weeks before this week, and the
+  // next week after it.
+  const monday = mondayOf(manilaToday(options.now));
+  await fillDemoMenu(
+    prisma,
+    {
+      from: monthRange(addDays(monday, -7 * REPORT_STATES.length)).from,
+      to: monthRange(addDays(monday, 13)).to,
+    },
+    admin.id,
+  );
+
   const teacher: AuthUser = {
     id: teacherRow.id,
     role: "TEACHER",
@@ -243,7 +256,6 @@ export async function seedDemo(
   const assignments = createAssignmentsService(
     createAssignmentsRepository(prisma),
   );
-  const monday = mondayOf(manilaToday(options.now));
   const team = parentRows.map((row) => row.id);
   const parentsOf = (index: number) => [
     parentRows[index % parentRows.length],

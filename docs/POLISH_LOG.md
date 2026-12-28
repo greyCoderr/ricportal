@@ -1419,3 +1419,13 @@ What remains, in order, when the Developer says memory is free:
 - The same facts corrected in OPEN_QUESTIONS (OQ-09, OQ-17), PAPER_CHANGES (PC-18), UI_MAP and SPRINT_SHORTCUTS
   (Export List and the Admin student pages are built).
 - No code changed, so no test was added.
+
+### P16 (patch, 2026-12-29): J6, a demo seed for any date (DEC-069)
+
+- P15 was verified on the Developer's laptop and pushed (head 9a0bed7).
+- Tests first, seen failing: `server/test/demo-menu.test.ts` (no module) and two in `demo-seed.test.ts` at the
+  clock 2026-12-29 (0 locked days, no menu on 2026-12-28); then 4 of 4 and 19 of 19.
+- Code: `server/prisma/demo-menu.ts`, called from `demo-seed.ts`. DEMO_SCRIPT corrected: any date, the replace
+  step, and items it still called cut.
+- Seeded here on 2026-12-29: 14 assigned days, 3 reports. Teacher Home, Calendar and the Admin Reports page
+  seen in Chromium with that data. Database tests here ran on MariaDB on Linux.

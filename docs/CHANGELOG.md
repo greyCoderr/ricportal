@@ -68,6 +68,7 @@ Admin calendar day panels in two columns and dark green dashboard numbers (268:1
 seed adds four children of the previous school year and three reviewed liquidation reports.
 Larger page titles on a desktop, and on RIC Teachers a green Add New Teacher button, dark green numbers and a
 note under the table (267:9862, DEC-056).
+The demo seed works on any date: outside the DSWD file's dates it repeats the menu (DEC-069).
 
 Added: `.github/workflows/ci.yml` (typecheck, lint, format, the three test projects with a MariaDB
 service, build), UNVERIFIED until its first run on GitHub (DEC-057). Documentation: endpoint index, whole

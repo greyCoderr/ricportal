@@ -493,3 +493,63 @@ describe("seedDemo reports and earlier school year (J2)", () => {
     RESEED_TIMEOUT,
   );
 });
+
+// The DSWD demo file ends on 2026-12-09. A demo after it still needs a schedule
+// and a report in each state (J6, DEC-069).
+describe("seedDemo after the menu file ends", () => {
+  const AFTER = { now: new Date("2026-12-29T02:00:00Z"), bcryptCost: 4 };
+
+  beforeAll(async () => {
+    await seedDemo(prisma, AFTER);
+    seeded = await counts();
+    seededReports = await reportStatuses();
+  });
+
+  it("has this week's schedule, a locked day and three reports", async () => {
+    expect(seeded.locked).toBe(1);
+    expect(seededReports).toEqual([
+      ["2026-12-07", "2026-12-11", "APPROVED"],
+      ["2026-12-14", "2026-12-18", "NEED_REVISION"],
+      ["2026-12-21", "2026-12-25", "SUBMITTED"],
+    ]);
+    const parent = await loginAs(app, "parent1", "Demo2026!");
+    const schedule = await parent.get(
+      "/api/parent-schedule?from=2026-12-28&to=2027-01-10",
+    );
+    expect((schedule.body as { data: unknown[] }).data.length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("repeats the dish of 12 weeks before, in a batch marked as a demo repeat", async () => {
+    const [day, source] = await Promise.all(
+      ["2026-12-28", "2026-10-05"].map((date) =>
+        prisma.menuDay.findUniqueOrThrow({
+          where: { feedingDate: new Date(`${date}T00:00:00Z`) },
+          include: { batch: true },
+        }),
+      ),
+    );
+    expect(day?.menuName).toBe(source?.menuName);
+    expect(day?.batch.sheetName).toBe("Demo repeat");
+    expect(source?.batch.sheetName).not.toBe("Demo repeat");
+  });
+
+  it(
+    "re-running gives the same state",
+    async () => {
+      await reseedRestores(AFTER);
+    },
+    RESEED_TIMEOUT,
+  );
+
+  it(
+    "a seed inside the file's dates removes the repeated days",
+    async () => {
+      await seedDemo(prisma, OPTIONS);
+      expect(await prisma.menuDay.count()).toBe(84);
+      expect(await prisma.menuBatch.count()).toBe(2);
+    },
+    RESEED_TIMEOUT,
+  );
+});

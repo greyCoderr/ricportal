@@ -1,6 +1,6 @@
 # RICPortal demo script
 
-Demo: Tue 2026-11-10, on localhost. Objectives 1 and 2. All data here is fake.
+Works on any date, on localhost. Objectives 1 and 2. All data here is fake.
 
 ## Start
 
@@ -24,7 +24,8 @@ A new account or a reset password uses the default **RICPortal2026!**, and a cha
 
 ## What the seed sets up
 
-- 18 children at Sibujo, and the menu from the DSWD file.
+- 18 children at Sibujo, and the menu from the DSWD file (2026-09-17 to 2026-12-09). For a demo outside those dates the seed repeats the same dishes 12 weeks later or earlier, in a batch named "Demo repeat" (DEC-069). **Say this if asked:** a real new menu comes from a new DSWD file.
+- Three liquidation reports for the three weeks before this one: Submitted, Need Revision with feedback, and Approved.
 - This week and next week: a team of all four Parents, and two of them on each feeding day.
 - The first feeding day of this week is locked. The second is partly filled, with rows by the Teacher and by **parent2**. The third has only the list.
 
@@ -54,8 +55,8 @@ A new account or a reset password uses the default **RICPortal2026!**, and a cha
 
 ### Objective 2: the menu and the calendar
 
-14. As **admin**, open **CALENDAR**, then **View import history** (Menu Imports). The history shows the two batches from the seed. Upload `server/test/fixtures/SF_MENU_for_30_days.xlsx`: the preview shows 2 sheets of 42 days, and because these dates already have menus, it refuses with a clear message. (Replacing overlapping dates is cut. Importing into an empty database is covered by the automated demo path test.)
-15. **CALENDAR**: September 2026 for the first day, Egg Caldereta, and December for the last, Sinigang na Baboy, on 9 December. Choose **Sibujo** in the center select, tap this week's locked day, and show the read-only Purchase Request below the calendar.
+14. As **admin**, open **CALENDAR**, then **View import history** (Menu Imports). The history shows the two batches from the file, and "Demo repeat" when the demo is outside its dates. Upload `server/test/fixtures/SF_MENU_for_30_days.xlsx`: the preview shows 2 sheets of 42 days, all with a menu already. If a Purchase Request exists on any of them, a red notice lists those dates and nothing can be imported (BR-08). If none does, the import waits for the tick "Replace the menu on these date(s)". Do not confirm it in the demo.
+15. **CALENDAR**: September 2026 for the file's first day, Egg Caldereta on the 17th, and December for its last, Sinigang na Baboy on the 9th. Choose **Sibujo** in the center select, tap this week's locked day, and show the read-only Purchase Request below the calendar.
 
 ### Assign Parents modal
 
@@ -82,13 +83,11 @@ Use a second browser or a private window, so the Teacher stays logged in. **Chec
 28. As **admin**, **Approve**: the Approved stamp. The day can no longer be unlocked.
 29. **SUBMIT REPORT** in the Teacher menu is a clear "Coming soon" page (Objective 3).
 
-**API-only:** the Admin's students-by-center screen is cut. The API is covered by automated tests (`GET /api/students?centerId=`).
-
 ## Not built
 
-Out of scope: report file uploads and report tracking for other report types (Objective 3), settings screens, notifications, CI, the `/__ui` gallery, deployment, email.
+Out of scope: report file uploads and report tracking for other report types (Objective 3), notifications, the `/__ui` gallery, deployment, email.
 
-Cut or simplified: see docs/SPRINT_SHORTCUTS.md (Progress tab, Admin students-by-center screen, replacing overlapping menu dates, calendar week view, rate setting, Export List, and the Transmittal Checklist, which is a placeholder page until the official copy arrives).
+Cut or simplified: see docs/SPRINT_SHORTCUTS.md (calendar week view, and the Transmittal Checklist, which is a placeholder page until the official copy arrives).
 
 ## Visual checklist before the demo
 

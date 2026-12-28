@@ -948,3 +948,17 @@ Decision:
 - `node --watch` was tried instead of tsx and not used: after a syntax error was repaired, the server had
   not restarted 3 seconds later.
 - No new package. `npm start` and production are not touched.
+
+## DEC-069: The demo seed repeats the menu outside the file's dates (Plan 5, J6)
+
+Context: the DSWD demo file covers 84 days, 2026-09-17 to 2026-12-09. Seeded on 2026-12-28 the demo had 0
+assigned days, no locked day and 1 of its 3 reports, so the acceptance list could not be shown. No question
+asked.
+Decision:
+- `npm run db:seed:demo` fills the dates with no menu, from the first day of the month of the oldest demo
+  report to the last day of the month of next week. A missing date gets the dish of the same place in the
+  12-week cycle, so each dish keeps its weekday.
+- The added days are in one batch with the sheet name "Demo repeat", so Menu Imports shows they are not from
+  a DSWD file. Each seed removes the old repeat first, except a day another center has a Purchase Request on.
+- Real imported days are never changed. Demo seed only: the app and `npm run db:seed` never do this, and the
+  demo guard still limits the seed to the local database.
