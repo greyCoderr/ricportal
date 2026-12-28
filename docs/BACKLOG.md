@@ -17,7 +17,7 @@ Deferred ideas: item, who asked, reason, and the phase it might belong to.
 | Ask the client about the dark green button #003E00 (152:597 "View Profile"), which is not a token and conflicts with DESIGN_LANGUAGE rule 6 (red = action) | Developer (P0-T12) | docs/components.md conflicts | Phase 2 (student profile) |
 | Speed up client tests by sharing the jsdom environment (Vitest `pool: "vmThreads"` or `isolate: false`; Vitest reports jsdom setup as about half the run time). Risk: state leaking between test files (DOM, timers, module state) | Developer (P0-T12a) | DEC-029 | P0-T14 (CI) or later |
 | Import the shared status enums into StatusBadge instead of its local list: account status (Declined) in Phase 1, report status (Submitted, Need Revision, Approved) in Phase 3 | Developer (P0-T12a) | DEC-028 | P1 and P3 |
-| npm audit: 2 moderate advisories on `uuid` below 11.1.1, through exceljs 4.4.0 (the latest exceljs). Reached only by the Admin's Excel import; no fix without a major change | Sprint S3 | Re-check before release | P8 |
+| npm audit: `uuid` and `unzipper` through exceljs are fixed with overrides (DEC-067). Left, tools only: the Prisma command line (needs Prisma 8, DEC-016) and `minimatch` through the lint tools (update eslint and typescript-eslint once the fixed releases are 14 days old) | Sprint S3, J4 (g) | Re-check before release | P8 |
 | Everything in docs/SPRINT_SHORTCUTS.md: restore after the demo as the client decides, including the Login photo and emblem | Developer (sprint) | Cut for the demo on 2026-11-10 | Hardening |
 | CI workflow (P0-T14), /__ui gallery (T12c) and its production-exclusion check, and the phase gates for phases 0 to 6 | Sprint plan | Out of the sprint scope | After the demo |
 | React Hook Form was not used (DEC-030); decide whether to adopt it or update CLAUDE.md | Developer (sprint) | Not on the approved package list | After the demo |
@@ -81,7 +81,7 @@ check in the shared form schema (AUD-002); run the row-lock and time-zone tests 
 | AUD-036 | Low | Every page is titled "RICPortal"; no skip link | S | J2 |
 | AUD-037 | Low | docs/API.md misses 15 routes and has two stale lines | M | J5 |
 | AUD-038 | Low | Blueprint 4.3, 4.5, BR-19 and CLAUDE.md differ from the code | S | J5 |
-| AUD-039 | Low | 11 moderate npm advisories (uuid through exceljs; minimatch through the lint tools); four packages without a licence field | S | J4 (g) |
+| AUD-039 | Low | npm advisories: runtime ones fixed in J4 (g) (DEC-067), tool ones left; four packages without a licence field | S | Before release |
 | AUD-040 | Low | A rate that is not a number in the settings table gives 500 | S | J3 (b) |
 | AUD-041 | Low | A disabled Parent still shows on assigned days and in the team | S | Phase 8 |
 | AUD-042 | Low | Sign-up is limited only by the global limit | S | J4 (a) |

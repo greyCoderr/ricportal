@@ -891,3 +891,23 @@ Decision:
   refusing everything stops every PDF ("Access to local file denied ... Helvetica").
 - A later form that needs a logo must pass it as a `data:` image, which the policies do not touch, or
   change this decision.
+
+## DEC-067: npm audit, safe fixes only (Plan 5, J4g; AUD-039)
+
+Context: on 2026-12-28 `npm audit` gave 20 advisories (2 critical, 8 high, 10 moderate), not only the
+`uuid` one of 2026-11-14. No question asked. The rule for a new version stays: exact, no major change,
+at least 14 days old.
+Decision:
+- `overrides` in the root `package.json`, for exceljs only: `uuid` 8.3.2 to 11.1.1 (the first fixed
+  release that still supports `require`) and `unzipper` 0.10.14 to 0.12.5. exceljs 4.4.0 is its latest
+  release and asks for the old ones. It calls `uuid` in one place (data bar and icon set rules) and
+  `unzipper` only in its streaming reader, which we do not use. `server/test/excel-dependencies.test.ts`
+  fails if the overrides are lost.
+- `react-router` 7.18.4 to 7.18.7 and `vite` 8.3.5 to 8.3.7. In the lock file only: `cross-spawn` 7.1.2
+  and `parse5` 8.1.1.
+- Left, 13 advisories (4 high, 9 moderate), all in tools that the running system does not load:
+  - `prisma`, `@prisma/config`, `effect`, `mysql2` (high): the Prisma command line. The fix is Prisma 8,
+    a major change (DEC-016). The server connects with the `mariadb` driver, not `mysql2`.
+  - `minimatch` through eslint and typescript-eslint (moderate): lint only. The fixed set was tried and
+    passed, but it installs packages released days ago, so it waits for the 14-day rule.
+- Never run `npm audit fix --force`: it would install exceljs 1.7.0 and Prisma 8.

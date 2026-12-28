@@ -1372,3 +1372,16 @@ What remains, in order, when the Developer says memory is free:
 - Code: `server/src/modules/pdf/pdf.ts` only. No form, route or layout changed.
 - Checked here: unit 355 of 355; the five db test files that make PDFs, 368 of 368 (MariaDB on Linux,
   not XAMPP); typecheck, eslint and prettier clean. NOT verified: PDFs opened by eye on the laptop.
+
+### P12 (patch, 2026-12-28): J4(g) npm audit, safe fixes only (DEC-067)
+
+- P11 was verified on the Developer's laptop and pushed (head 0a4190a).
+- Audit before: 20 (2 critical, 8 high, 10 moderate). After: 13 (0 critical, 4 high, 9 moderate), all in
+  the Prisma command line and the lint tools.
+- Test first: new `server/test/excel-dependencies.test.ts` (3); the two version checks seen failing with
+  uuid 8.3.2 and unzipper 0.10.14, then 3 of 3.
+- Changed: `package.json` (overrides, vite), `client/package.json` (react-router), `package-lock.json`.
+  No application code changed.
+- Checked here with the new packages: typecheck, eslint and prettier on the whole repo, unit 358 of 358,
+  client 592 of 592, db 680 of 680 (MariaDB on Linux, not XAMPP), build 248.8 kB main script. NOT
+  verified: the browser on the laptop, and a menu upload by hand.
