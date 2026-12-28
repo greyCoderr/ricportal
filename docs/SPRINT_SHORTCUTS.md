@@ -18,7 +18,7 @@ Everything left out or simplified to reach the demo on Tue 2026-11-10. Each row 
 | --- | --- | --- | --- |
 | S2 | Progress tab UI (built in Polish Round 3, D10, on Child's Record) | The progress API (create, list, edit, soft delete) | A tab like Home visits |
 | S2 | Previous school year view | Built in F3 as year cards; J3(c) (DEC-060) adds the School year selector and the read-only notice | Done |
-| S2 | Admin students-by-center screen | The API: `GET /api/students?centerId=`, summary and Child's Record reads for the Admin. The nav item is removed | A page with a center select and a read-only table |
+| S2 | Admin students-by-center screen | Built since Plan 4: read-only Enrolled Students and Child's Record pages for any center (DEC-051) | Done |
 | S3 | Replacing overlapping menu dates | Restored in J3(a) (DEC-058): replace after an explicit tick, refused on dates with Purchase Requests | Done |
 | S3 | Calendar week view | Month on desktop, list on phones | A FullCalendar view button |
 | S4 | Rate setting screen | Restored in J3(b) (DEC-059): System Settings on the Admin Profile | Done |
@@ -33,7 +33,7 @@ Everything left out or simplified to reach the demo on Tue 2026-11-10. Each row 
 | --- | --- | --- |
 | Add enroll form: facility location, nickname, Jr/Sr, birth registered, birth place, home address, family members, disabilities, past ECCD experience, participation fee and other sections | Built in F3, stored in `profile_extra` and optional (D9, DEC-039) | Confirm with the client (docs/ui-specs/student-form.md), then make the agreed fields required |
 | Student ID column (RIC 25-001) | A display code from the school year and row id (DEC-039), not stored | Decide a numbering rule with the client |
-| Export List button | Not built; not in the sprint scope. The Enrollment Form PDF lists the children | A CSV or PDF export |
+| Export List button | Built: a dialog that makes the Enrollment Form PDF for a chosen school year (DEC-050) | A CSV export, only if the client asks |
 | Lists of earlier years (Student List for 2025, 2024...) | Built in F3 as Figma's cards with View All; earlier rows are read-only | Nothing |
 | Site footer with contact and quick links | Built in F1 | Nothing |
 
@@ -86,7 +86,7 @@ Everything left out or simplified to reach the demo on Tue 2026-11-10. Each row 
 | What | Instead | To finish |
 | --- | --- | --- |
 | Figma's Report Tracking steps with a date each (Submitted, Pending, Returned for Revision) | The latest report's submitted date and current status | Return review dates in the report list |
-| Figma's Export List on Enrolled Students | The Enrollment Form button stays, which gives the agreed PDF | A change request with the client |
+| Figma's Export List on Enrolled Students | Built: a dialog that makes the Enrollment Form PDF (DEC-050) | Nothing |
 | Figma's Report Status filters by report type, year and search; Recent Status Activity | Status filter only; no activity data exists | Objective 3 |
 | Figma's Admin Feedback extras: Approved with Remarks, Resolved, filters, timeline, Feedback Guide, activity | Left out, as DEC-041 says, because no data exists before Objective 3 | Objective 3 |
 | Figma's Assign Parents dialog beside the calendar | Centered in the content area, as D4 says | None |

@@ -24,4 +24,4 @@ theirs with those, not edit theirs by hand.
 | PC-15 | ERD, liquidation | No liquidation structure | Purchase Requests, items, report snapshots and a LIQUIDATION report type | D-15 |
 | PC-16 | Feeding program description | Teachers assign Parents | Weekly teams of up to 4 Parents per center; each day gets 0 to 4 of them | D4 |
 | PC-17 | Screens and forms | Long dates | Dates appear as MM/DD/YYYY | D7 |
-| PC-18 | Features list | (absent) | Add: profile pages for every role, Child's Record page with conferences, home visits and progress, Export List, login lockout | docs/ANNEX_A_CHANGES.md |
+| PC-18 | Features list | (absent) | Add: profile pages for every role, Child's Record page with conferences, home visits and progress, Export List, System Settings, login lockout | docs/ANNEX_A_CHANGES.md |

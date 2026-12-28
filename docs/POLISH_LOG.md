@@ -1409,3 +1409,13 @@ What remains, in order, when the Developer says memory is free:
 - NOT read: the phone frames 378:15917, 378:16285 and 378:16539 (no access to the Figma file).
 - Found: the DSWD menu in the demo seed covers 2026-09-17 to 2026-12-09. Seeded on 2026-12-28 it gives 0
   assigned days and 1 report, so the schedule part of the demo is empty. To settle in J6.
+
+### P15 (patch, 2026-12-28): Annex A comparison corrected (documentation only)
+
+- P14 was verified on the Developer's laptop and pushed (head 1bb0ce8).
+- `docs/ANNEX_A_CHANGES.md` still listed four built items as missing: menu replacement (DEC-058), System
+  Settings (DEC-059), the school year selector (DEC-060) and the Reports filters (DEC-062). Each was checked in
+  the code before the text changed. What is left there: the Objective 3 uploads and the Transmittal layout.
+- The same facts corrected in OPEN_QUESTIONS (OQ-09, OQ-17), PAPER_CHANGES (PC-18), UI_MAP and SPRINT_SHORTCUTS
+  (Export List and the Admin student pages are built).
+- No code changed, so no test was added.

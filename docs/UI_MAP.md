@@ -129,7 +129,7 @@ in Chromium on 2026-12-28 but not compared with their frames.
 | `/admin/students/:id` | Child's Record (Admin) | Admin | none | Developer-designed, read-only |
 | `/calendar` | Calendar | Admin | 268:11404; phone 378:15722 | polished (J2: two-column day panels) |
 | `/calendar` | Calendar | Teacher | 166:1553 | polished (J2) |
-| `/reports` | Reports queue | Admin | 268:12661; phone 378:15917 | polished; type cards, tabs and filters wait for J3 (e) and Objective 3 |
+| `/reports` | Reports queue | Admin | 268:12661; phone 378:15917 | polished; status, center and month filters built (DEC-062); type cards and tabs wait for Objective 3 |
 | `/reports` | Report Status | Teacher | 78:284 | polished (J2: heading) |
 | `/reports/:id` | Report detail | Admin, Teacher | none | wired |
 | `/parents` | Parent Requests | Teacher | none | wired |

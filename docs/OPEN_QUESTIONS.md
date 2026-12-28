@@ -23,7 +23,7 @@ docs/OBJ3_PLAN.md section 11.
 | OQ-06 | Are children outside ages 2 to 4 allowed? | Accepted with a warning; the summary has an "Other" row | A-04 |
 | OQ-07 | Is the field list of the student form right, including the extra Figma fields? | docs/ui-specs/student-form.md | A-17, D9 |
 | OQ-08 | What is the Student ID rule (Figma shows "RIC 25-001")? | A display code from the school year and row number, not stored | DEC-039 |
-| OQ-09 | How does the school year roll over? | The Admin sets the current school year (J3 b); no automatic promotion | A-12 |
+| OQ-09 | How does the school year roll over? | The Admin sets the current school year in System Settings; no automatic promotion | A-12 |
 | OQ-10 | Should the Admin see student lists and Child's Records? | Yes, read-only | A-16 |
 
 ## Feeding program and liquidation
@@ -36,7 +36,7 @@ docs/OBJ3_PLAN.md section 11.
 | OQ-14 | May Parents add rows, change descriptions and delete rows they added? | Yes, on their assigned open days | D3 |
 | OQ-15 | May Parents see the whole center calendar with the names of the assigned Parents? | Yes; details only on their own days | D2 |
 | OQ-16 | May a day with no rows, or with rows missing quantity or cost, be locked and submitted? | Yes; the Teacher decides | AUD-027 |
-| OQ-17 | Who signs the forms (Approved by, Noted by), with which titles? | Blank lines; the Admin will set them in System settings (J3 b) | A-10 |
+| OQ-17 | Who signs the forms (Approved by, Noted by), with which titles? | Blank lines until the Admin sets them in System Settings | A-10 |
 | OQ-18 | Is the Summary of Disbursement period the calendar month? | The month, with a custom range allowed | A-11 |
 | OQ-19 | Please send a clear, flat copy of the Transmittal Checklist | A placeholder page | A-09 |
 | OQ-20 | Will the DSWD menu always come as `.xlsx`? | `.xlsx` only; `.xls` must be saved as `.xlsx` first | DEC-045 |
