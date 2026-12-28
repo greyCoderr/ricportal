@@ -911,3 +911,20 @@ Decision:
   - `minimatch` through eslint and typescript-eslint (moderate): lint only. The fixed set was tried and
     passed, but it installs packages released days ago, so it waits for the 14-day rule.
 - Never run `npm audit fix --force`: it would install exceljs 1.7.0 and Prisma 8.
+
+## DEC-068: the API's dev script gives tsx watch no pipe to read (Plan 5, J4c)
+
+Context: `npm run dev` could hang on the Developer's Windows laptop, so Plans 4 and 5 said never to use
+it. No question asked.
+Cause (from the code and the Windows documentation; the hang itself could not be reproduced on Linux):
+- `tsx watch` reads its standard input, because Enter restarts the server, and starts the server with the
+  same input. Under `concurrently` that input is a pipe that stays open and silent.
+- On Windows only one operation at a time can run on such a pipe. While tsx waits to read, the new Node
+  process asks what kind of input it has and waits behind that read, before its first line
+  (https://devblogs.microsoft.com/oldnewthing/20111202-00/?p=8983). Linux has no such rule.
+Decision:
+- `npm run dev -w @ricportal/server` runs `scripts/dev-api.mjs`, which starts the same `tsx watch` and
+  passes the standard input on only when it is a real keyboard. Otherwise tsx gets an empty input.
+- `node --watch` was tried instead of tsx and not used: after a syntax error was repaired, the server had
+  not restarted 3 seconds later.
+- No new package. `npm start` and production are not touched.

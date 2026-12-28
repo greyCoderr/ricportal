@@ -1385,3 +1385,14 @@ What remains, in order, when the Developer says memory is free:
 - Checked here with the new packages: typecheck, eslint and prettier on the whole repo, unit 358 of 358,
   client 592 of 592, db 680 of 680 (MariaDB on Linux, not XAMPP), build 248.8 kB main script. NOT
   verified: the browser on the laptop, and a menu upload by hand.
+
+### P13 (patch, 2026-12-28): J4(c) `npm run dev` hang under tsx watch (DEC-068)
+
+- P12 was verified on the Developer's laptop and pushed (head a0057cb).
+- Test first: new `scripts/dev-api.test.mjs` (3) seen failing with no script, then 3 of 3. The third
+  starts the real API with an open, silent pipe as its input, which is what `concurrently` gives it.
+- Code: `scripts/dev-api.mjs`, and the `dev` script in `server/package.json`.
+- Checked here on Linux with the whole `npm run dev`: API and page proxy answer; the API restarts after an
+  edit in `server` or `shared`, and recovers after a syntax error; Ctrl+C leaves nothing running.
+- NOT verified: the hang was never reproduced here, because it needs Windows. The third test and
+  `npm run dev` on the laptop are the proof.

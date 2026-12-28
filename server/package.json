@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --env-file=../.env src/server.ts",
+    "dev": "node ../scripts/dev-api.mjs --env-file=../.env src/server.ts",
     "prisma:generate": "node ../node_modules/prisma/build/index.js generate --config prisma/prisma.config.ts",
     "db:migrate": "node --env-file=../.env ../node_modules/prisma/build/index.js migrate dev --config prisma/prisma.config.ts",
     "db:seed": "node --env-file=../.env --import tsx prisma/seed.ts",
