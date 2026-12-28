@@ -878,3 +878,16 @@ Decision:
   in the entry script.
 - Result: main script 248.7 kB (77 kB gzip), down from 864 kB; the build gives no chunk warning.
 - Not changed: routes, paths, roles and guards. Only how each page's module is loaded.
+
+## DEC-066: PDFs never read a URL or a local file (Plan 5, J4f)
+
+Context: pdfmake can download images from a URL and read files from the disk, and it printed two
+notices because no access policy was set. No form uses either: every form is text and tables. Plan 5
+J4(f) asks for the policy set to deny. No question asked.
+Decision:
+- `server/src/modules/pdf/pdf.ts` sets both policies once: every URL is refused, and every local path
+  is refused except the four built-in Helvetica names.
+- Why the exception: pdfmake asks the local policy about the names of the built-in fonts as well, so
+  refusing everything stops every PDF ("Access to local file denied ... Helvetica").
+- A later form that needs a logo must pass it as a `data:` image, which the policies do not touch, or
+  change this decision.

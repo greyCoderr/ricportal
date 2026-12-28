@@ -4,14 +4,20 @@ import type { TDocumentDefinitions } from "pdfmake/interfaces.js";
 
 // The standard PDF fonts need no font files. They cannot draw a peso sign, so
 // money is written with the letters PHP (sprint plan).
-pdfmake.addFonts({
-  Helvetica: {
-    normal: "Helvetica",
-    bold: "Helvetica-Bold",
-    italics: "Helvetica-Oblique",
-    bolditalics: "Helvetica-BoldOblique",
-  },
-});
+const HELVETICA = {
+  normal: "Helvetica",
+  bold: "Helvetica-Bold",
+  italics: "Helvetica-Oblique",
+  bolditalics: "Helvetica-BoldOblique",
+};
+pdfmake.addFonts({ Helvetica: HELVETICA });
+
+// J4(f), DEC-066: a PDF never downloads a URL and never reads a file. pdfmake
+// asks the local policy about the names of the built-in fonts too, so those
+// four names, and nothing else, are allowed.
+const BUILT_IN_FONTS = new Set(Object.values(HELVETICA));
+pdfmake.setUrlAccessPolicy(() => false);
+pdfmake.setLocalAccessPolicy((name) => BUILT_IN_FONTS.has(name));
 
 export const PDF_DEFAULT_STYLE = { font: "Helvetica", fontSize: 9 };
 

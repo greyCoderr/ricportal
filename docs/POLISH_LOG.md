@@ -1362,3 +1362,13 @@ What remains, in order, when the Developer says memory is free:
   changed and the page is unchanged.
 - Checked here on 2026-12-27 with P9 applied: unit 352 of 352, db 680 of 680 (MariaDB on Linux, not
   XAMPP), client 592 of 592 on one worker, and again at 2027-02-28 (client 592, unit 352).
+
+### P11 (patch, 2026-12-28): J4(f) no URL and no local file in PDFs (DEC-066)
+
+- P9 and P10 were verified on the Developer's laptop and pushed (head 6620778).
+- Tests first: new `server/src/modules/pdf/pdf-access.test.ts` (3: a URL image is refused and the local
+  test server gets no request; an image file on the disk is refused; the four built-in font styles
+  still draw and pdfmake prints no notice). All 3 seen failing: before, both images were read.
+- Code: `server/src/modules/pdf/pdf.ts` only. No form, route or layout changed.
+- Checked here: unit 355 of 355; the five db test files that make PDFs, 368 of 368 (MariaDB on Linux,
+  not XAMPP); typecheck, eslint and prettier clean. NOT verified: PDFs opened by eye on the laptop.
