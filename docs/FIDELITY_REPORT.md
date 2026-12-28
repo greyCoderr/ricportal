@@ -131,7 +131,7 @@ should follow it.
 
 The desktop frames are 1920 px wide. At 1440 px the frame's numbers are multiplied by 0.736 (our
 content area is 1200 px wide, the frame's is 1630). Our page titles, table text and buttons are
-still smaller than that: a 36 px Figma title scaled is 27 px and ours is 20.5 px; 24 px table text
+still smaller than that: a 36 px Figma title scaled is 27 px and ours was 20.5 px (27.1 px since P14); 24 px table text
 scaled is 18 px and ours is 12 to 13 px. This is the compact density of Round 2 (DEC-044, DEC-047,
 docs/tokens.md), chosen so that dashboards and the calendar fit a 1366x768 screen without
 scrolling. It is kept, and it is not repeated as a difference in the tables below. The Login page
@@ -230,11 +230,19 @@ browser (no browser on this laptop in the lean order): needs Developer visual ch
 | Admin calendar 268:11404 | Upload panel | beside the calendar from the top | the same (Plan 4 D6) | unchanged | kept |
 | Admin Dashboard 267:9689 | Card numbers | dark green | body text color | `text-accent` | yes, unit test; needs Developer visual check |
 | Admin Reports 268:12661 | Four type cards, five tabs, Month and Teacher filters, side filter panel | shown | three status cards; filter panel below the list at 1440 (Round 1) | unchanged | kept: types are Objective 3; filters are J3 (e) |
-| RIC Teachers 267:9862 | Title size, Add New Teacher color, info note under the table | larger title, blue-green button, a note | smaller title, red button, no note | unchanged | NOT fixed yet (the frame is one flat image, measured in Round 3) |
+| RIC Teachers 267:9862 | Add New Teacher color, card numbers | dark green | red button, black numbers | `accent` button, `text-accent` numbers | yes (P14), seen in Chromium |
+| RIC Teachers 267:9862 | Note under the table | says the profile lists students and reports | no note | a note that says what the profile shows today | yes (P14), other text: the profile has no student or report list yet |
+| RIC Teachers 267:9862 | Orange line under the third card, search icon, dark green title, pale borders | shown | green line, no icon, black title, gray borders | unchanged | kept: one card style and the DEC-023 borders on every page |
+| All main pages | Page title | 27 to 32 px scaled to 1440 | 20.6 px | 27.1 px | yes (P14), seen in Chromium at 1440x900 and 1366x768 |
+| Admin Profile 267:9887 | Five cards, order, labels, buttons | shown | the same, plus System Settings (DEC-059) | unchanged | matches, compared by eye with docs/feedback/admin-profile-figma.png.png |
 | Teacher Profile 88:695 | Layout | header card, four report cards, Recent Submitted Reports, Recent Status Activity | the same | unchanged | matches |
 | Admin Enrolled Students | no frame | | Developer-designed (Round 4 D4) | | client approval needed |
 
-### Frames NOT read (2026-11-18)
+### Frames NOT read (updated 2026-12-28)
+
+Still not read: the phone frames 378:15917, 378:16285 and 378:16539. On 2026-12-28 the connected Figma account could
+not open either file. Our Admin pages at 390 wide were opened in Chromium: no sideways scroll, nothing cut off.
+Admin Profile 267:9887 was compared with the saved picture instead (table above). Earlier note, 2026-11-18:
 
 Admin Profile 267:9887, Reports phone 378:15917, RIC Teachers phone 378:16285 and Profile phone
 378:16539. The first call (`get_design_context` on 267:9887) gave no answer for 30 minutes and was

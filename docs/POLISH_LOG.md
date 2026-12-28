@@ -1396,3 +1396,16 @@ What remains, in order, when the Developer says memory is free:
   edit in `server` or `shared`, and recovers after a syntax error; Ctrl+C leaves nothing running.
 - NOT verified: the hang was never reproduced here, because it needs Windows. The third test and
   `npm run dev` on the laptop are the proof.
+
+### P14 (patch, 2026-12-28): J2 remainder, RIC Teachers and page titles (DEC-056)
+
+- P13 was verified on the Developer's laptop and pushed (head b9fe00b).
+- Tests first, seen failing: `client/test/plan5-titles.test.ts` (title 20.0 px at 1366, wanted 24 or more) and one
+  in `TeachersPage.test.tsx` (black numbers); then both pass.
+- Code: `TeachersPage.tsx`, `--text-40` in `tokens.css`. The two client tsconfig files list the new test.
+- Docs: DEC-056 written, login rows in docs/tokens.md, FIDELITY_REPORT, UI_MAP, CHANGELOG.
+- Seen in Chromium with the demo seed: Admin pages at 1440x900, 1366x768 and 390x844, Teacher Home, Enrolled
+  Students and Child's Record at the two desktop sizes. No sideways scroll.
+- NOT read: the phone frames 378:15917, 378:16285 and 378:16539 (no access to the Figma file).
+- Found: the DSWD menu in the demo seed covers 2026-09-17 to 2026-12-09. Seeded on 2026-12-28 it gives 0
+  assigned days and 1 report, so the schedule part of the demo is empty. To settle in J6.

@@ -151,7 +151,9 @@ function StatCard({
         </span>
       )}
       <div>
-        <p className="text-24 font-semibold tabular-nums">{value ?? "-"}</p>
+        <p className="text-24 font-semibold text-accent tabular-nums">
+          {value ?? "-"}
+        </p>
         <p className="text-13">{label}</p>
       </div>
     </Card>
@@ -320,6 +322,7 @@ export function TeachersPage() {
               Manage Centers
             </Link>
             <Button
+              variant="accent"
               icon="plus"
               onClick={() => {
                 setAdding(true);
@@ -430,6 +433,24 @@ export function TeachersPage() {
           )}
         </QueryBoundary>
       </section>
+
+      {/* The frame's note also promises students and reports; the profile
+          does not list them yet, so the text says what is there (DEC-056). */}
+      <p
+        role="note"
+        className="mt-4 flex items-center gap-3 rounded-card border border-border-subtle bg-surface p-3 text-13"
+      >
+        {/* Upside down, the alert mark is the frame's "i". */}
+        <Icon name="circle-alert" className="shrink-0 rotate-180 text-accent" />
+        <span>
+          <strong className="block font-semibold">
+            Each teacher profile shows the teacher&apos;s account details and
+            center.
+          </strong>
+          Click &quot;View Profile&quot; to edit the account or reset its
+          password.
+        </span>
+      </p>
 
       {adding && (
         <CreateTeacherForm

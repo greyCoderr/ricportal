@@ -146,7 +146,7 @@
     --text-18: clamp(14px, 1.15rem, 16px);
     --text-20: clamp(16px, 1.25rem, 18px);
     --text-24: clamp(20px, 1.5rem, 24px);
-    --text-40: clamp(20px, 1.67rem, 24px);
+    --text-40: clamp(24px, 2.2rem, 32px);
     --text-42: clamp(28px, 2.625rem, 40px);
     --text-48: clamp(32px, 3rem, 48px);
   }

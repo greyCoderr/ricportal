@@ -119,6 +119,19 @@ describe("TeachersPage", () => {
     ).toBe("/centers");
   });
 
+  it("J2, Figma 267:9862: green Add New Teacher, dark green numbers and a note", async () => {
+    mockApi();
+    renderPage();
+    const total = await screen.findByText("15");
+    expect(total.classList).toContain("text-accent");
+    const add = screen.getByRole("button", { name: "Add New Teacher" });
+    expect(add.classList).toContain("bg-accent");
+    expect(add.classList).not.toContain("bg-primary");
+    const note = screen.getByRole("note");
+    expect(note.textContent).toContain("account details and center");
+    expect(note.textContent).toContain("View Profile");
+  });
+
   it("shows the real counts on the Figma cards", async () => {
     mockApi();
     renderPage();

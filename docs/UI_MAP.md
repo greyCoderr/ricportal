@@ -105,7 +105,8 @@ Every screen that exists now: screen ID, route, role, status (static, wired, pol
 One row per route in `client/src/app/router.tsx`. Figma ids are from docs/figma-inventory.md. State:
 polished (compared with its frame and fixed, docs/FIDELITY_REPORT.md), wired (works, not compared),
 Developer-designed (no client frame: client approval needed), placeholder. J2 (Plan 5) compared the
-pages with frames at 1440 wide; the Admin pages at 390 wide are not checked yet.
+pages with frames at 1440 wide; the Admin pages at 390 wide were opened
+in Chromium on 2026-12-28 but not compared with their frames.
 
 | Route | Screen | Role | Figma frame | State |
 | --- | --- | --- | --- | --- |
@@ -117,11 +118,11 @@ pages with frames at 1440 wide; the Admin pages at 390 wide are not checked yet.
 | `/` | Admin Dashboard | Admin | 267:9689 | polished (J2: dark green numbers) |
 | `/` | Teacher Home | Teacher | 175:1023 | polished (Round 4, DEC-053) |
 | `/` | My Schedule (Parent calendar) | Parent | 393:1133 | polished (J2: day panels on phones) |
-| `/profile` | Profile | Admin | 267:9887; phone 378:16539 | wired; frames read in Plan 5 J2 step 4 |
+| `/profile` | Profile | Admin | 267:9887; phone 378:16539 | polished (J2, compared with the saved picture); phone frame not read |
 | `/profile` | Profile | Teacher | 88:695 | polished (no change in J2) |
 | `/profile` | Profile | Parent | none | Developer-designed |
 | `/centers` | Centers | Admin | none | wired |
-| `/teachers` | RIC Teachers | Admin | 267:9862; phone 378:16285 | polished (Round 2); J2 differences listed |
+| `/teachers` | RIC Teachers | Admin | 267:9862; phone 378:16285 | polished (J2: green button, titles, note); phone frame not read |
 | `/teachers/:id` | RIC Teacher Profile | Admin | from 88:695 | Developer-designed |
 | `/menu-imports` | Menu Imports | Admin | none (the upload panel on 268:11404) | wired |
 | `/admin/students` | Enrolled Students (Admin) | Admin | none | Developer-designed, read-only |

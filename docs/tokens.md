@@ -46,6 +46,7 @@ Contrast is WCAG 2.x. Text needs 4.5:1; borders of controls need 3:1. A transluc
 | `calendar-bar` | #90DB99 | Calendar weekday bar and today, Teacher and Admin | 378:15587, 378:15488 | 2026-11-07 |
 | `tag` | #A40000 | Arrow tags on the day panels | 393:1759 | 2026-11-07 |
 | `tag-tint` | #FF0000 at 15% | Parents card and the dish label | 393:1816 | 2026-11-07 |
+| `login-ground` | #570707 | Ground of the phone login (DEC-056) | 393:1102 | 2026-11-17 |
 | `skeleton` | `var(--color-header)` (#F0F0F0) | Alias for Skeleton blocks, so a later change of the skeleton color does not touch the header | none | DEC-028 |
 
 The 24% tints are stored as `#RRGGBB3D`. Hex alpha 0x3D is 23.9%, the closest a hex value gets to 24%.
@@ -128,6 +129,9 @@ Figma's desktop frames are 1920 x 1080. All rules live in one `@media (min-width
 | Text tokens | the px in the Type table | rem with a floor and a ceiling, tokens.css |
 | Body text | 16 px | `--text-13`, 12 to 13 px |
 
+Page titles (`--text-40`) in COMPACT are `clamp(24px, 2.2rem, 32px)` since DEC-056: 26.4 px at 1366, 27.1 px at 1440
+and 31.7 px at 1920 (before: 20 to 24 px).
+
 The plan's starting formula, `clamp(12px, 0.75vw, 16px)`, stayed at the 12 px floor up to 1600 px wide, so the four smaller sizes looked the same. The final formula keeps its 12 px at 1366 and 14.4 px at 1920 and is fluid between them.
 
 Measured with getBoundingClientRect and getComputedStyle, 2026-11-08:
@@ -151,3 +155,21 @@ The sidebar holds 240 px below 1590 px wide, wider than the Figma proportion, be
 | `--login-field-text` | `16px` | D2 asks 15 to 16 px at desktop |
 
 Calendar dish names: `clamp(11px, 10cqi, 13px)` against the day's event box. Measured 11 px at 1366 x 768 and 1440 x 900, 13 px on the 1920 x 1080 calendar page.
+
+## Login sizes (DEC-056)
+
+Used by the Login page only, because it has no sidebar and its own 1280 px frame. Phones: 393:1102. Desktop: 241:1732,
+in units of `--login-u` = `clamp(0.75px, min(0.078125vw, 0.125vh), 1.12px)`, which is 1 px of the 1280 px frame.
+
+| Token | Phones | Desktop (units) | Use |
+| --- | --- | --- | --- |
+| `--login-field-h` | clamp(44px, 3.9vw, 56px) | the same | Field and button height |
+| `--login-field-text` | 16px | the same | Field text |
+| `--login-emblem` | 97px | 115 | Emblem |
+| `--login-brand` | 20px | 42 | RICPORTAL |
+| `--login-line` | 14px | 24 | The two lines under the brand |
+| `--login-title` | 24px | 48 | Welcome Back |
+| `--login-sub` | 11px | 18 | Line under the title |
+| `--login-label` | 14px | 20 | Field labels |
+| `--login-action` | 13px | 16 | Log in button |
+| `--login-alt` | 13px | 18 | Sign up link |

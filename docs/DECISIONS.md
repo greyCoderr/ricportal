@@ -708,6 +708,26 @@ Decision:
 - docs/OBJ3_PLAN_REVIEW.md lists gaps in the Objective 3 plan. The plan is unchanged.
 
 
+## DEC-056: Fidelity decisions of stage J2 (Plan 5, J2)
+
+Context: J2 compared every page with its Figma frame. This entry collects the decisions; the measurements
+are in docs/FIDELITY_REPORT.md. Written 2026-12-28, the number was reserved on 2026-11-18. No question asked.
+Decision:
+- Login has its own size tokens (`--login-*`) and the phone ground `--color-login-ground` #570707 (393:1102),
+  because it is the only page with no sidebar. Rows in docs/tokens.md.
+- Phones show the calendar's day panels as 393:1133; the Admin calendar uses two columns when there is no
+  Parents panel (268:11404); card numbers on the Admin Dashboard and RIC Teachers are dark green.
+- Page titles on a desktop follow the frames: `--text-40` in COMPACT goes from 20 to 24 px to
+  `clamp(24px, 2.2rem, 32px)`. This amends DEC-044 for titles and the Admin Dashboard card numbers only;
+  tables, buttons and body text keep the compact density.
+- RIC Teachers (267:9862): Add New Teacher is the green `accent` button, and the note under the table is
+  back. The frame's note says each profile lists the teacher's students and reports. Our profile does not
+  yet, so the note names what it shows today; change it when Objective 3 adds the reports.
+- Kept as they are: numeric dates, our status words, Username in place of Email, .xlsx-only upload, 44 px tap
+  targets on touch screens, the DEC-023 text and border colors, no unbuilt features.
+- The design target is docs/ui-specs, docs/UI_MAP.md and the saved Figma pictures. No UI_SPEC.md is in the
+  repository.
+
 ## DEC-057: GitHub Actions workflow (J4 h, brought forward), UNVERIFIED
 
 Context: the Developer moved J4 (h) ahead of J5 on 2026-11-18 (lean order, step 2). No question asked.

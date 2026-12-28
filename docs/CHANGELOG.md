@@ -66,6 +66,8 @@ Changed, fidelity to the Figma frames (J2): Login sizes and colors (241:1732, 39
 phones (393:1133); Teacher Calendar panels, Enrolled Students and Report Status (166:1553, 78:260, 78:284);
 Admin calendar day panels in two columns and dark green dashboard numbers (268:11404, 267:9689). The demo
 seed adds four children of the previous school year and three reviewed liquidation reports.
+Larger page titles on a desktop, and on RIC Teachers a green Add New Teacher button, dark green numbers and a
+note under the table (267:9862, DEC-056).
 
 Added: `.github/workflows/ci.yml` (typecheck, lint, format, the three test projects with a MariaDB
 service, build), UNVERIFIED until its first run on GitHub (DEC-057). Documentation: endpoint index, whole
